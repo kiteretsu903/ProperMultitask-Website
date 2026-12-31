@@ -108,7 +108,7 @@ for(const button of header.querySelectorAll('[data-to]'))button.onclick=()=>{
  if(target!==sky)visited=true
  releaseLanding()
  if(!chapList.inert)menu(false)
- if(target===launch){if(scrollY>workStart)scrollTo(0,lead+H*.08);else tour.click();return}
+ if(target===launch){if(scrollY>workStart)scrollTo(0,workStart-H);else tour.click();return}
  if(target===sky){scrollTo(0,0);return}
  const r=target.getBoundingClientRect()
  const destination=scrollY+r.top-Math.max(0,(H-r.height)*.5)

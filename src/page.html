@@ -536,7 +536,11 @@ function update(time=performance.now()){
  if(tween||settleScroll)schedule()
 }
 function go(y){releaseLanding();scrollTo({top:y,behavior:reduce.matches?'instant':'smooth'})}
-tour.onclick=firstApps.onclick=()=>go(lead+H*.08)
+tour.onclick=firstApps.onclick=()=>{
+ // A direct visit skips the first-swipe stop and the remaining sticky distance.
+ visited=true
+ go(workStart-H)
+}
 hot.onclick=()=>{
  if(scrollY<lead-H*.12)return tour.click()
  automatic=true
