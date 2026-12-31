@@ -36,6 +36,22 @@ def route(language, page):
     return f"/{language}{page}" if language else page
 
 
+FAVICON_LINKS = """<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">"""
+
+WEBSITE_SCHEMA = (
+    '<script type="application/ld+json">'
+    + json.dumps({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "ProperMultitask",
+        "url": f"{SITE}/",
+    }, separators=(",", ":"))
+    + "</script>"
+)
+
+
 def metadata(language, page, title, description, translate):
     path = route(language or "en", page)
     alternates = "\n".join(
@@ -47,11 +63,13 @@ def metadata(language, page, title, description, translate):
         script = (SRC / "detect.js").read_text().replace("LANGUAGES", json.dumps(list(LANGUAGES)))
         script = script.replace("PAGE_PATH", json.dumps(page))
         detect = f"<script>{script}</script>"
+    schema = f"\n{WEBSITE_SCHEMA}" if not language and page == "/" else ""
     share = route(language if language != "en" else "", "/share.jpg")
     image_alt = escape(translate("ProperMultitask showing three window previews above the Mac taskbar."))
     title = escape(title)
     description = escape(description)
-    return f"""{detect}
+    return f"""{FAVICON_LINKS}
+{detect}
 {alternates}
 <title>{title}</title>
 <meta name="description" content="{description}">
@@ -65,7 +83,7 @@ def metadata(language, page, title, description, translate):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{image_alt}">
-<meta name="twitter:card" content="summary_large_image">"""
+<meta name="twitter:card" content="summary_large_image">{schema}"""
 
 
 def inline(path):
@@ -179,8 +197,7 @@ def appearance_assets(lang, data):
 
 def thumbnail(match):
     key = match[1]
-    attribute = "href" if key == "icon" else "src"
-    return f'{attribute}="{inline(ASSETS / "thumbnails" / (key + ".webp"))}"'
+    return f'src="{inline(ASSETS / "thumbnails" / (key + ".webp"))}"'
 
 
 def homepage(repo, release):
@@ -327,11 +344,11 @@ def build(language, home, features, policies, notes, logo, data):
         if language:
             urls.append(SITE + route(language, page))
 
-    write("/", home, translate("ProperMultitask for Mac — Taskbar, Window Previews and App Launcher"),
+    write("/", home, translate("ProperMultitask: Open-Source Mac Taskbar & Window Manager"),
           "Preview and switch between windows, launch apps and manage your Mac with trackpad gestures. ProperMultitask is free and open source.")
-    write("/features/", features, translate("All Features — ProperMultitask for Mac"),
+    write("/features/", features, translate("All Features | ProperMultitask for Mac"),
           "Explore ProperMultitask’s Mac taskbar, window previews, Launchpad alternative, trackpad gestures and clipboard history. Check macOS and Rectangle compatibility.")
-    write("/changelog/", changelog(notes, translate), translate("Changelog") + " — ProperMultitask",
+    write("/changelog/", changelog(notes, translate), translate("Changelog") + " | ProperMultitask",
           "See what’s new in each release of ProperMultitask for Mac.")
     for name, description in (
         ("privacy", "How ProperMultitask handles window previews, clipboard history, notes and update checks on your Mac."),
@@ -349,6 +366,8 @@ def build(language, home, features, policies, notes, logo, data):
 if __name__ == "__main__":
     (OUT / "images").mkdir(parents=True, exist_ok=True)
     external(ASSETS / "social" / "share.jpg")
+    for icon_file in ("favicon.ico", "favicon.png", "apple-touch-icon.png"):
+        shutil.copyfile(ASSETS / "social" / icon_file, OUT / icon_file)
     logo = inline(MEDIA / "logo.webp")
     app_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     policies = {name: app_source(app_dir, name.upper() + ".md") for name in ("privacy", "security")}
