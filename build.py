@@ -143,15 +143,22 @@ def thumbnail(match):
     return f'{attribute}="{inline(ASSETS / "thumbnails" / (key + ".webp"))}"'
 
 
-def homepage(app_dir):
+def homepage(repo, release):
     html = (SRC / "page.html").read_text()
     for ext in ("css", "html", "js"):
         html = html.replace("FEATURES_" + ext.upper(), (SRC / f"features.{ext}").read_text())
         html = html.replace("BROWSE_" + ext, (SRC / "panel" / f"panel.{ext}").read_text())
-    repo = None if app_dir else json.loads(subprocess.check_output(["gh", "api", f"repos/{APP}"]))
     stars = f"{repo['stargazers_count']:,}" if repo else ""
     html = html.replace("APP_REPO", APP).replace("STAR_COUNT", stars)
-    html = html.replace("PUBLIC_REPO", json.dumps(repo is not None and not repo["private"]))
+    source = installer = "#"
+    if release is not None:
+        source = f"https://github.com/{APP}"
+        filename = f"ProperMultitask-{release['tag_name']}.dmg"
+        installer = f"{source}/releases/download/{release['tag_name']}/{filename}"
+        if not any(asset["browser_download_url"] == installer for asset in release["assets"]):
+            raise ValueError(f"Missing installer in latest release: {filename}")
+    html = html.replace("REPO_URL", source).replace("INSTALLER_URL", escape(installer))
+    html = html.replace("PUBLIC_REPO", json.dumps(release is not None))
     html = re.sub(r'data-art="(\w+)"', thumbnail, html)
     return html
 
@@ -267,7 +274,11 @@ if __name__ == "__main__":
     logo = inline(MEDIA / "logo.webp")
     app_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     policies = {name: policy_source(app_dir, name) for name in ("privacy", "security")}
-    home, base = homepage(app_dir), demo_assets()
+    repo = None if app_dir else json.loads(subprocess.check_output(["gh", "api", f"repos/{APP}"]))
+    release = None
+    if repo and not repo["private"] and SHARE_ORIGIN == SITE:
+        release = json.loads(subprocess.check_output(["gh", "api", f"repos/{APP}/releases/latest"]))
+    home, base = homepage(repo, release), demo_assets()
     for language in ("", *LANGUAGES):
         data = base if language in ("", "en") else localized_demo(language, base)
         build(language, home, all_features(data), policies, logo, json.dumps(data, separators=(",", ":")).replace("<", r"\u003c"))

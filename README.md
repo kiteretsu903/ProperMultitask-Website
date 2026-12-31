@@ -34,6 +34,6 @@ The [dev preview](https://dev.propermultitask-preview.pages.dev) uses Cloudflare
 
 ## Link previews
 
-The preview build points Open Graph links and images at the dev site. Canonical URLs always use proper-multitask.com. For production, run `python3 build.py` without `SHARE_ORIGIN`.
+The preview build points Open Graph links and images at the dev site. Canonical URLs always use proper-multitask.com. For production, run `python3 build.py` without `SHARE_ORIGIN` after publishing the app repository and its GitHub Release. The build links all three downloads to the latest release’s `ProperMultitask-<tag>.dmg` and fails if the installer is missing. Rebuild after each release. Offline builds, private repositories and preview origins keep the launch notices.
 
 [Website card](assets/social/share.jpg) (1200 × 630) ships with the site. [GitHub card](assets/social/github-social.jpg) (1280 × 640) is for the app repository’s Social preview setting.

@@ -4,7 +4,7 @@ PAGE_METADATA
 *{box-sizing:border-box}
 body{margin:0;color:#12151b;font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
 button{border:none;color:inherit;background:none;cursor:pointer;padding:0;font:inherit}
-button:focus-visible{outline:3px solid #065fce;outline-offset:4px}
+button:focus-visible,.download:focus-visible,#github:focus-visible{outline:3px solid #065fce;outline-offset:4px}
 .stage{position:sticky;top:0;overflow:hidden;height:100svh;isolation:isolate}
 h1,h2,p{margin:0}
 h1,h2{letter-spacing:-.026em;font-size:clamp(2.4rem,min(5.4vw,10svh),7.5rem);line-height:1.04;font-weight:640}
@@ -12,7 +12,7 @@ h1 span{color:#1465c4}
 html:lang(ja) h1 span{display:inline-block}
 #sky .download{margin-top:clamp(18px,2.9svh,36px)}
 @media(max-height:620px) and (orientation:landscape){#sky .download{margin-top:10px}}
-.download{font-size:1.04rem;font-weight:525;border-radius:99px;margin-top:clamp(20px,3.7vh,44px);padding:0 24px;min-height:48px;background:#0664cf;color:white;transition:transform .22s}
+.download{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-size:1.04rem;font-weight:525;border-radius:99px;margin-top:clamp(20px,3.7vh,44px);padding:0 24px;min-height:48px;background:#0664cf;color:white;transition:transform .22s}
 .download:hover{transform:scale(1.03);text-decoration:none}
 #desktop{position:absolute;overflow:hidden;isolation:isolate;background:#adcaef}
 #world{position:absolute;transform-origin:0 0;width:1440px;height:900px}
@@ -81,7 +81,7 @@ LOCALE_CSS
 <nav aria-label="ProperMultitask">
 <button class="brand" data-to="sky"><img src="LOGO" alt="">ProperMultitask</button>
 <button id="selector" aria-controls="chapList" aria-expanded="false"><span>{{Explore}}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M5 15 15 5"/></svg></button>
-<button id="mini" class="download" inert>{{Download}}</button>
+<a id="mini" class="download" href="INSTALLER_URL" inert>{{Download}}</a>
 <div id="chapList" inert>
 LANGUAGE_PICKER
 <div id="gallery">
@@ -94,13 +94,13 @@ LANGUAGE_PICKER
 <button data-to="custom"><span class="art" id="customArt"></span>{{Customize}}</button>
 </div>
 <div id="order"><span>{{Free and open source.}}</span></div>
-<div id="more"><button data-to="sky">{{Overview}}</button><a href="./features/">{{All Features}}</a><button data-to="privacyInfo">{{Privacy}}</button><button id="source">GitHub ↗</button></div>
+<div id="more"><button data-to="sky">{{Overview}}</button><a href="./features/">{{All Features}}</a><button data-to="privacyInfo">{{Privacy}}</button><a id="source" href="REPO_URL" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
 </div>
 </nav></header>
 <main>
 <section id="sky"><h1>{{Your Mac.}} <span>{{Finally multitasking.}}</span></h1><div class="actions">
-<button class="download">{{Download for Mac}}</button>
-<a id="star" href="https://github.com/APP_REPO" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.9 3.1a1.2 1.2 0 0 1 2.2 0l2.45 5 5.5.8a1.2 1.2 0 0 1 .66 2.05l-3.98 3.88.94 5.47a1.2 1.2 0 0 1-1.74 1.27L12 18.98l-4.93 2.59a1.2 1.2 0 0 1-1.74-1.27l.94-5.47-3.98-3.88a1.2 1.2 0 0 1 .66-2.05l5.5-.8z"/></svg><span class="starInvite">{{Star on GitHub}}</span><span class="starShort">GitHub</span><span id="stars">STAR_COUNT</span></a>
+<a class="download" href="INSTALLER_URL">{{Download for Mac}}</a>
+<a id="star" href="REPO_URL" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.9 3.1a1.2 1.2 0 0 1 2.2 0l2.45 5 5.5.8a1.2 1.2 0 0 1 .66 2.05l-3.98 3.88.94 5.47a1.2 1.2 0 0 1-1.74 1.27L12 18.98l-4.93 2.59a1.2 1.2 0 0 1-1.74-1.27l.94-5.47-3.98-3.88a1.2 1.2 0 0 1 .66-2.05l5.5-.8z"/></svg><span class="starInvite">{{Star on GitHub}}</span><span class="starShort">GitHub</span><span id="stars">STAR_COUNT</span></a>
 <button id="tour">{{See it in action}}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></button></div>
 <div id="poster"><div id="heroBar"><img alt="{{ProperMultitask showing the Apps button and open windows}}"><img id="previewHighlight" alt=""></div><div class="heroPreview"><img id="heroPreview" width="737" height="200" alt="{{Three windows open in Preview}}"></div><button id="firstApps" aria-label="{{Open Apps}}"></button></div>
 </section><section id="launch">
@@ -571,10 +571,15 @@ if(PUBLIC_REPO){
   .then(repo=>{if(repo)el.stars.textContent=repo.stargazers_count.toLocaleString(document.documentElement.lang)})
   .catch(()=>{}) // Keep the build-time count if GitHub is unavailable.
 }else{
- el.star.onclick=event=>{event.preventDefault();el.source.click()}
+ for(const link of [el.star,el.source,el.github])link.onclick=event=>{
+  event.preventDefault()
+  modal(localize("Open source"),localize("The GitHub repository will be linked here when it becomes public."))
+ }
+ for(const link of document.querySelectorAll('.download'))link.onclick=event=>{
+  event.preventDefault()
+  modal(localize("ProperMultitask for Mac"),localize("The installer will be available here at launch."))
+ }
 }
-el.source.onclick=()=>modal(localize("Open source"),localize("The GitHub repository will be linked here when it becomes public."))
-document.querySelectorAll('.download').forEach(n=>n.onclick=()=>modal(localize("ProperMultitask for Mac"),localize("The installer will be available here at launch.")))
 $('dialog button').onclick=()=>dialog.close()
 cut(still,assets.metrics[0].map(([x,w,h,,icon],i)=>{
  const side=i<4?h*.65:icon

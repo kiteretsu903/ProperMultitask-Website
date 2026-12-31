@@ -1,4 +1,4 @@
-const {display,winPlane,windows,switcher,clip,notes,note,apps,gestures,stickies,appearance,barArt,github,picker,windowLabel,previewLine,switchLine}=el
+const {display,winPlane,windows,switcher,clip,notes,note,apps,gestures,stickies,appearance,barArt,picker,windowLabel,previewLine,switchLine}=el
 const url=k=>'url('+assets[k]+')'
 const names=assets.titles
 function part(parent,tag,cls=''){
@@ -429,7 +429,6 @@ function draw(){
 }
 }
 setupTaskbar()
-github.onclick=()=>el.source.click()
 
 el.showCredits.onclick=()=>el.credits.showModal()
 
