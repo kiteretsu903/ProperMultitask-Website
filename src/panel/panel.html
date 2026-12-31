@@ -1,0 +1,18 @@
+<div id="browserRoot">
+ <div id="browseHeader">
+  <input id="search" type="search" placeholder="Search" aria-label="Search sample apps" autocomplete="off" spellcheck="false">
+  <div id="categoryTools" hidden></div>
+  <div id="modes" role="group" aria-label="App Panel view"><i></i><button aria-label="Home" aria-pressed="true"></button><button aria-label="Categories" aria-pressed="false"></button><button aria-label="List" aria-pressed="false"></button></div>
+ </div>
+ <div id="sheets">
+  <div class="sheet" id="firstPage"><img id="homeArt" draggable="false" alt="Apps with a nine-grid Creative folder at the bottom right"></div>
+  <div class="sheet" id="nextPage" hidden></div>
+  <div class="sheet" id="groups" hidden></div>
+  <div class="sheet" id="alphabet" hidden><div id="listScroll" tabindex="0" role="region" aria-label="All apps"><div id="rows"></div></div></div>
+ </div>
+ <div id="dots" role="group" aria-label="App pages"><button aria-label="Page 1" aria-pressed="true"></button><button aria-label="Page 2" aria-pressed="false"></button></div>
+ <div id="letters" hidden></div>
+ <div id="grid" hidden></div><p id="emptyState" hidden>No results</p>
+</div>
+<div id="detail" hidden><button id="backToApps" aria-label="Close folder"></button><div id="folderName"></div><div id="flights"></div></div>
+<canvas id="light" width="2000" height="1442"></canvas>

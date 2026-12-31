@@ -1,0 +1,49 @@
+#surface{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;--focus:#167cdd}
+#surface [hidden]{display:none!important}
+#surface :is(button,input,[tabindex]):focus{outline:none}
+#surface :is(button,[tabindex]):focus-visible,#surface.keys #search:focus{outline:2px solid var(--focus);outline-offset:-2px}
+#surface.pointer :is(button,[tabindex]):focus{outline:none}
+#browserRoot,#sheets,.sheet,#detail,#backToApps{position:absolute;inset:0}
+#browseHeader{position:absolute;inset:0 0 auto;height:106px;background-size:100% 100%;z-index:2;pointer-events:none}
+#modes,#search{position:absolute;top:28px;pointer-events:auto}
+#search{appearance:none;left:37px;width:320px;height:36px;border:0;border-radius:18px;padding:0 15px 0 42px;background:transparent;font:13px -apple-system,BlinkMacSystemFont,sans-serif;color:#081928;user-select:text;-webkit-user-select:text}
+#search::placeholder{color:#555d63;opacity:1}
+#categoryTools{position:absolute;left:520px;width:145px;height:106px;background-size:contain}
+#modes{left:663px;width:300px;height:36px;display:flex;gap:4px;padding:4px}
+#modes i,#modes button{border-radius:16px;flex:1}
+#modes i{position:absolute;left:4px;width:94.66667px;height:28px;background:rgba(0,0,0,.085);pointer-events:none}
+@media(hover:hover){#modes button[aria-pressed=false]:hover{background:#00000008}}
+.sheet{background-size:100% 100%;transform-origin:500px 378.5px}
+#homeArt{z-index:auto}
+.sheet>button{position:absolute;border-radius:23px}
+#dots{position:absolute;left:482px;top:683px;display:flex}
+#dots button{width:18px;height:24px;border-radius:10px;display:grid;place-items:center}
+#dots button:after{content:'';width:7px;height:7px;background:#0003;border-radius:50%}
+#dots button[aria-pressed=true]:after{background:#0009}
+#grid{top:84px;bottom:28px;overflow-y:auto;scrollbar-width:none}
+#grid .tile{font:12px -apple-system,BlinkMacSystemFont,sans-serif;padding-top:6px;gap:3px;min-width:0}
+#grid span,.flying span{max-width:114px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.appIcon{display:block;background-image:var(--catalog);background-repeat:no-repeat;flex:none}
+#listScroll{position:absolute;inset:72px 0 8px;overflow-y:auto;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+#rows>*{position:absolute;display:flex;align-items:center;font-size:15px;color:#101215;gap:14px;padding-left:8px;height:50px}
+#rows b{height:34px;font-weight:500;color:#0005}
+#letters{position:absolute;top:126.5px;left:938px}
+#letters button{display:block;font-size:12px;font-weight:500;line-height:19px;width:26px;height:19px;color:#0009;border-radius:12px}
+#letters button:disabled{opacity:.48;cursor:default}
+#letters [aria-current]{color:#13171a;background:#ffffff60}
+#backToApps{cursor:default}
+#folderName,.flying{position:absolute}
+.miniatures>span{position:absolute;text-align:center;font:12px/16px -apple-system,BlinkMacSystemFont,sans-serif;color:#0c1418}
+.glassPlate{position:absolute;border-image:var(--plate) 66 fill / 33px / 1px stretch}
+.glassPlate::before{content:'';position:absolute;inset:0;border-image:var(--plateShadow) 136 fill / 68px / 36px stretch;opacity:var(--shadow)}
+.glassPlate.category{border-image:var(--categoryPlate) 60 56 fill / 30px 28px / 1px stretch}
+.glassPlate.category::before{border-image:var(--categoryPlateShadow) 130 126 fill / 65px 63px / 36px stretch}
+#flights .glassPlate{pointer-events:auto}
+#folderName{font-size:28px;font-weight:670;letter-spacing:-.025em;color:#191d20;line-height:38px;pointer-events:none}
+.flying{width:90px;height:90px;pointer-events:none}
+.flying span{position:absolute;top:93px;left:50%;translate:-50% 0;font:12px -apple-system,BlinkMacSystemFont,sans-serif;color:#0c1418}
+.miniatures,.miniatures>div{position:absolute;left:0;top:0;pointer-events:none}
+.miniatures>div{width:90px;height:90px}
+/* Contain history swipes before the first wheel event reaches the panel. */
+html:has(#surface:hover){overscroll-behavior-x:none}
+#sheets,#listScroll{touch-action:pan-y pinch-zoom}

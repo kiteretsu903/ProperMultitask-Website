@@ -1,0 +1,106 @@
+"""Build the static site into dist/. Run from the website repository root."""
+
+import base64
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+SRC = Path("src")
+ASSETS = Path("assets")
+MEDIA = ASSETS / "media"
+MOTION = ASSETS / "motion"
+OUT = Path("dist")
+APP = "kiteretsu903/ProperMultitask-for-Mac"
+
+
+def inline(path):
+    data = base64.b64encode(path.read_bytes()).decode()
+    return f"data:image/{path.suffix[1:]};base64,{data}"
+
+
+def external(path):
+    shutil.copyfile(path, OUT / "images" / path.name)
+    return "images/" + path.name
+
+
+def motion(name):
+    return json.loads((MOTION / f"{name}.json").read_text())
+
+
+def demo_assets():
+    # Inline the first paint. The page loads larger images as sections approach.
+    data = {"full": {}, "walls": {}}
+    for name in ("blue", "paper", "teal", "sunset", "dusk", "earth"):
+        data[name] = inline(MEDIA / f"{name}-960.avif")
+        data["walls"][name] = {
+            width: external(MEDIA / f"{name}-{width}.avif")
+            for width in (1440, 2880, 4608) if width != 4608 or name != "dusk"
+        }
+    for image in sorted([*MEDIA.glob("*.webp"), *MEDIA.glob("lake?.avif")]):
+        if image.stem.endswith("-preview") or image.stem == "logo":
+            continue
+        preview = image.with_stem(image.stem + "-preview")
+        if preview.exists():
+            data[image.stem] = inline(preview)
+            data["full"][image.stem] = external(image)
+        else:
+            data[image.stem] = inline(image)
+
+    for name in ("open", "close", "regions", "native", "curves"):
+        data[name] = motion(name)
+    data["names"] = json.loads((ASSETS / "names.json").read_text())
+    data["icons"] = {p.stem: inline(p) for p in sorted((ASSETS / "icons").glob("*.webp"))}
+    data["art"] = {
+        p.stem: external(p) if p.stem in ("second", "catalog") else inline(p)
+        for p in sorted((ASSETS / "panel").glob("*.webp"))
+    }
+    data["metrics"] = [motion(f"ink0{i}") for i in range(3)]
+    return json.dumps(data, separators=(",", ":"))
+
+
+def thumbnail(match):
+    key = match[1]
+    attribute = "href" if key == "icon" else "src"
+    return f'{attribute}="{inline(ASSETS / "thumbnails" / (key + ".webp"))}"'
+
+
+def homepage(logo):
+    html = (SRC / "page.html").read_text()
+    for ext in ("css", "html", "js"):
+        html = html.replace("FEATURES_" + ext.upper(), (SRC / f"features.{ext}").read_text())
+        html = html.replace("BROWSE_" + ext, (SRC / "panel" / f"panel.{ext}").read_text())
+    html = re.sub(r'data-art="(\w+)"', thumbnail, html)
+    html = html.replace("LOGO", logo).replace("DATA", demo_assets())
+    (OUT / "index.html").write_text(html)
+
+
+def policies(logo, app_dir):
+    template = (SRC / "policy.html").read_text().replace("LOGO", logo)
+    for name in ("privacy", "security"):
+        filename = name.upper() + ".md"
+        if app_dir:
+            markdown = (app_dir / filename).read_text()
+        else:
+            markdown = subprocess.check_output([
+                "gh", "api", f"repos/{APP}/contents/{filename}?ref=main",
+                "-H", "Accept: application/vnd.github.raw+json",
+            ], text=True)
+        body = subprocess.check_output([
+            "pandoc", "-f", "gfm", "-t", "html5", "--wrap=none", "--email-obfuscation=none",
+        ], input=markdown, text=True)
+        body = body.replace('href="PRIVACY.md"', 'href="../privacy/index.html"')
+        html = template.replace("TITLE", markdown.splitlines()[0].removeprefix("# "))
+        html = html.replace("CURRENT_" + name, 'aria-current="page"')
+        dest = OUT / name
+        dest.mkdir(exist_ok=True)
+        (dest / "index.html").write_text(re.sub("CURRENT_(privacy|security)", "", html).replace("CONTENT", body))
+
+
+if __name__ == "__main__":
+    (OUT / "images").mkdir(parents=True, exist_ok=True)
+    logo = inline(MEDIA / "logo.webp")
+    policies(logo, Path(sys.argv[1]) if len(sys.argv) > 1 else None)
+    homepage(logo)
