@@ -41,32 +41,34 @@ function sharpen(key,node){
 }
 function loadArt(){
  sharpenBackground('blue')
- sharpen('opened',homeArt)
- const groups=new Map([
-  [workspace,()=>{
-   sharpenBackground('paper')
-   sharpen('photos',display.firstElementChild)
-   wins.forEach((node,i)=>sharpen('artwork'+i,node.querySelector('img')))
-   selections.forEach((node,i)=>sharpen('selection'+i,node))
-  }],
-  [gestures,()=>sharpenBackground('teal')],
-  [el.sunset,()=>{
-   sharpenBackground('sunset')
-   sharpen('clipboard',clip.firstElementChild)
-  }],
-  [running,()=>{
-   sharpenBackground('dusk')
-   sharpen('run9',apps)
-  }],
-  [custom,()=>sharpenBackground('earth')]
- ])
- const near=new IntersectionObserver(entries=>{
-  for(const {target,isIntersecting} of entries)if(isIntersecting){
-   near.unobserve(target)
-   groups.get(target)()
-  }
- },{rootMargin:Math.round(innerHeight*.95)+'px 0px'})
- for(const node of groups.keys())near.observe(node)
+ // Home has an inline preview, but the next page needs its image to slide in.
+ warm('second').catch(error=>console.error('Image decode failed',assets.art.second,error))
+  .then(()=>sharpen('opened',homeArt))
+ function near(node,show,margin=.95){
+  const observer=new IntersectionObserver(entries=>{
+   if(!entries.some(entry=>entry.isIntersecting))return
+   observer.disconnect()
+   show()
+  },{rootMargin:Math.round(innerHeight*margin)+'px 0px'})
+  observer.observe(node)
+ }
+ // Keep Windows downloads out of the way until its demo approaches the viewport.
+ near(el.studio,()=>{
+  sharpenBackground('paper')
+  sharpen('photos',display.firstElementChild)
+  wins.forEach((node,i)=>sharpen('artwork'+i,node.querySelector('img')))
+  selections.forEach((node,i)=>sharpen('selection'+i,node))
+ },.12)
+ near(gestures,()=>sharpenBackground('teal'))
+ near(el.sunset,()=>{
+  sharpenBackground('sunset')
+  sharpen('clipboard',clip.firstElementChild)
+ })
+ near(running,()=>{
+  sharpenBackground('dusk')
+  sharpen('run9',apps)
+ })
+ near(custom,()=>sharpenBackground('earth'))
 }
 function art(node,src){
  const image=part(node,'img')

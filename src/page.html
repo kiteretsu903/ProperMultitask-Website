@@ -15,7 +15,7 @@ html:lang(ja) h1 span{display:inline-block}
 .download{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-size:1.04rem;font-weight:525;border-radius:99px;margin-top:clamp(20px,3.7vh,44px);padding:0 24px;min-height:48px;background:#0664cf;color:white;transition:transform .22s}
 .download:hover{transform:scale(1.03);text-decoration:none}
 #desktop{position:absolute;overflow:hidden;isolation:isolate;background:#adcaef}
-#world{position:absolute;transform-origin:0 0;width:1440px;height:900px}
+#world{position:absolute;left:0;transform-origin:0 0;width:1440px;height:900px}
 #world>*{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #world #still{inset:840px auto auto 0;height:28px}
 #surround{position:absolute;inset:0;background:var(--blue) center/cover no-repeat}
@@ -532,7 +532,7 @@ function update(time=performance.now()){
   automatic=false
  }else if(trigger&&!automatic&&(!fast||landing)){
   automatic=true
-  warm('second')
+  warm('catalog').catch(error=>console.error('Image decode failed',assets.art.catalog,error))
   intro.classList.add('answered')
   if(reduce.matches)setPanel(true)
   else openTimer=setTimeout(()=>setPanel(true),350)
