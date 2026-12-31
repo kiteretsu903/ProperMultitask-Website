@@ -540,7 +540,7 @@ function update(time=performance.now()){
  if(tween&&fast&&!landing&&(visited||!want))setPanel(want,true)
  tick(time)
  if(y<=workStart)draw(y)
- navigation(y)
+ updateNavigation(y)
  if(landing&&!settleScroll&&!openTimer&&!tween&&!hintTimer){
   hintTimer=setTimeout(()=>{
    hint.classList.add('ready')

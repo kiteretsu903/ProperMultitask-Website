@@ -76,7 +76,7 @@ el.appArt.style.setProperty('--glass',url('material'))
 for(let i=0;i<12;i++)art($('#appArt i'),assets.icons[i])
 const targets=[sky,launch,workspace,gestures,life,stickies,running,custom,el.privacyInfo]
 const navButtons=[...chapList.querySelectorAll('[data-to]')]
-function navigation(y){
+function updateNavigation(y){
  const hidden=chapList.inert&&y<downloadEdge
  if(mini.inert!==hidden)mini.inert=hidden
 }
@@ -95,7 +95,7 @@ function menu(open){
   }
  }
  header.scrollTop=0
- navigation(y)
+ updateNavigation(y)
  if(!open)selector.focus({preventScroll:true})
 }
 selector.onclick=()=>menu(chapList.inert)
