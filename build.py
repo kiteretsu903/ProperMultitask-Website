@@ -1,6 +1,7 @@
 """Build the static site into dist/. Run from the website repository root."""
 
 import base64
+from datetime import date
 from html import escape
 import json
 import os
@@ -25,6 +26,9 @@ LANGUAGES = {
     "ko": "한국어", "es": "Español", "fr": "Français", "de": "Deutsch",
     "pt-BR": "Português (Brasil)", "ru": "Русский", "ar": "العربية", "hi": "हिन्दी",
 }
+
+
+RELEASES = {"1.0.1": date(2026, 12, 31)}
 
 
 def route(language, page):
@@ -180,8 +184,7 @@ def all_features(data):
     return html
 
 
-def policy_source(app_dir, name):
-    filename = name.upper() + ".md"
+def app_source(app_dir, filename):
     if app_dir:
         return (app_dir / filename).read_text()
     return subprocess.check_output([
@@ -190,12 +193,12 @@ def policy_source(app_dir, name):
     ], text=True)
 
 
-def policy(name, markdown, translate):
+def localized_markdown(markdown, translate):
     # The app owns the sections, copy and link targets. A changed paragraph
     # needs a matching translation before the website can be built.
     lines = []
     for line in markdown.splitlines():
-        prefix, text = re.fullmatch(r"(#{1,6} )?(.*)", line).groups()
+        prefix, text = re.fullmatch(r"(#{1,6} |- )?(.*)", line).groups()
         if text:
             links = re.findall(r"\]\(([^)]+)\)", text)
             text = translate(re.sub(r"\]\([^)]+\)", "]({link})", text))
@@ -206,11 +209,32 @@ def policy(name, markdown, translate):
         "pandoc", "-f", "gfm-raw_html", "-t", "html5", "--wrap=none", "--email-obfuscation=none",
     ], input="\n".join(lines), text=True)
     if "**" in body:
-        raise ValueError(f"Unrendered emphasis in {name}: {body}")
+        raise ValueError(f"Unrendered emphasis in {body}")
+    return body, lines[0].removeprefix("# ")
+
+
+def policy(name, markdown, translate):
+    body, heading = localized_markdown(markdown, translate)
     body = body.replace('href="PRIVACY.md"', 'href="../privacy/"')
     html = (SRC / "policy.html").read_text().replace("CURRENT_" + name, 'aria-current="page"')
     html = re.sub("CURRENT_(privacy|security)", "", html).replace("CONTENT", body)
-    return html, lines[0].removeprefix("# ") + " | ProperMultitask"
+    return html, heading + " | ProperMultitask"
+
+
+def changelog(notes, translate):
+    entries = []
+    for version, published in RELEASES.items():
+        body, _ = localized_markdown(notes[version], translate)
+        label = translate(f"{published:%B} {published.day}, {published.year}")
+        entries.append(f"""<section id="v{version}">
+<div class="version">
+<h2><bdi dir="ltr">{version}</bdi></h2>
+<time datetime="{published}">{escape(label)}</time>
+<a href="https://github.com/{APP}/releases/tag/v{version}">{escape(translate("View on GitHub"))} <span aria-hidden="true">↗</span></a>
+</div>
+<div class="notes">{body}</div>
+</section>""")
+    return (SRC / "changelog.html").read_text().replace("RELEASE_NOTES", "\n".join(entries))
 
 
 def language_picker(language, page):
@@ -222,7 +246,8 @@ def language_picker(language, page):
     return (SRC / "language.html").read_text().replace("OPTIONS", "".join(options))
 
 
-def build(language, home, features, policies, logo, data):
+def build(language, home, features, policies, notes, logo, data):
+    urls = []
     catalog = json.loads((Path("locales") / f"{language}.json").read_text()) if language and language != "en" else None
     used = set()
 
@@ -238,34 +263,48 @@ def build(language, home, features, policies, logo, data):
                 raise ValueError(f"{language}: expected {token} in {key}")
         return value
 
-    def write(page, template, title, description):
-        lang = language or "en"
-        direction = "rtl" if lang == "ar" else "ltr"
+    lang = language or "en"
+    direction = "rtl" if lang == "ar" else "ltr"
+
+    def localize_html(template):
         html = template.replace('<html lang="en">', f'<html lang="{lang}" dir="{direction}">')
-        html = html.replace("LANGUAGE_PICKER", language_picker(language, page))
+        html = re.sub(r"\{\{(.+?)\}\}", lambda m: escape(translate(m[1])), html)
+        return html.replace("LOGO", logo)
+
+    def write(page, template, title, description):
+        html = template.replace("LANGUAGE_PICKER", language_picker(language, page))
         html = html.replace("PAGE_METADATA", metadata(language, page, title, translate(description), translate))
+        if "DETAILS_CSS" in html:
+            html = html.replace("DETAILS_CSS", (SRC / "details.css").read_text())
         html = html.replace("LOCALE_CSS", (SRC / "language.css").read_text())
         # HTML text/attributes and JS strings require different escaping.
-        html = re.sub(r"\{\{(.+?)\}\}", lambda m: escape(translate(m[1])), html)
+        html = localize_html(html)
         html = re.sub(r'localize\("([^"]+)"\)', lambda m: json.dumps(translate(m[1])).replace("<", r"\u003c"), html)
         html = html.replace("{command}", '<kbd aria-label="Command">⌘</kbd>')
-        html = html.replace("LOGO", logo).replace("const assets=DATA", "const assets=" + data)
+        html = html.replace("const assets=DATA", "const assets=" + data)
         dest = OUT / route(language, page).strip("/")
         dest.mkdir(parents=True, exist_ok=True)
         (dest / "index.html").write_text(html)
+        if language:
+            urls.append(SITE + route(language, page))
 
     write("/", home, translate("ProperMultitask for Mac — Taskbar, Window Previews and App Launcher"),
           "Preview and switch between windows, launch apps and manage your Mac with trackpad gestures. ProperMultitask is free and open source.")
     write("/features/", features, translate("All Features — ProperMultitask for Mac"),
           "Explore ProperMultitask’s Mac taskbar, window previews, Launchpad alternative, trackpad gestures and clipboard history. Check macOS and Rectangle compatibility.")
+    write("/changelog/", changelog(notes, translate), translate("Changelog") + " — ProperMultitask",
+          "See what’s new in each release of ProperMultitask for Mac.")
     for name, description in (
         ("privacy", "How ProperMultitask handles window previews, clipboard history, notes and update checks on your Mac."),
         ("security", "How to report a security issue privately and how ProperMultitask protects your data and verifies updates."),
     ):
         page_html, title = policy(name, policies[name], translate)
         write(f"/{name}/", page_html, title, description)
+    error = localize_html((SRC / "404.html").read_text())
+    (OUT / language / "404.html").write_text(error.replace("HOME_URL", route(language, "/")))
     if catalog and catalog.keys() - used:
         raise ValueError(f"Obsolete {language} translations: {catalog.keys() - used}")
+    return urls
 
 
 if __name__ == "__main__":
@@ -273,15 +312,24 @@ if __name__ == "__main__":
     external(ASSETS / "social" / "share.jpg")
     logo = inline(MEDIA / "logo.webp")
     app_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-    policies = {name: policy_source(app_dir, name) for name in ("privacy", "security")}
+    policies = {name: app_source(app_dir, name.upper() + ".md") for name in ("privacy", "security")}
+    notes = {version: app_source(app_dir, f"docs/releases/v{version}.md") for version in RELEASES}
     repo = None if app_dir else json.loads(subprocess.check_output(["gh", "api", f"repos/{APP}"]))
     release = None
     if repo and not repo["private"] and SHARE_ORIGIN == SITE:
         release = json.loads(subprocess.check_output(["gh", "api", f"repos/{APP}/releases/latest"]))
     home, base = homepage(repo, release), demo_assets()
+    urls = []
     for language in ("", *LANGUAGES):
         data = base if language in ("", "en") else localized_demo(language, base)
         localized_home = home
         for i, title in enumerate(data["titles"]):
             localized_home = localized_home.replace(f"ART_TITLE_{i}", escape(title))
-        build(language, localized_home, all_features(data), policies, logo, json.dumps(data, separators=(",", ":")).replace("<", r"\u003c"))
+        urls.extend(build(language, localized_home, all_features(data), policies, notes, logo,
+                          json.dumps(data, separators=(",", ":")).replace("<", r"\u003c")))
+
+    entries = "".join(f"  <url><loc>{escape(url)}</loc></url>\n" for url in urls)
+    (OUT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + entries + "</urlset>\n")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")

@@ -11,15 +11,21 @@ python3 build.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [localhost:8000](http://localhost:8000). The build reads PRIVACY.md and SECURITY.md from the app's main branch. To build offline or test unpublished policy edits, run `python3 build.py ../mac-taskbar` with the path to a local app checkout. Rebuild after policy changes.
+Open [localhost:8000](http://localhost:8000). The build reads PRIVACY.md, SECURITY.md and published release notes from the app's main branch. To build offline or test unpublished policy edits, run `python3 build.py ../mac-taskbar` with the path to a local app checkout. Rebuild after policy changes.
 
 ## Languages
 
-The build generates all four pages in 12 languages. Unprefixed URLs use the first supported language in the browser’s preferences, with English as the default. Explicit URLs like `/en/` and `/zh-Hant/features/` always keep their language. Use the globe in Explore or the footer to switch languages on the current page.
+The build generates five pages in 12 languages. Unprefixed URLs use the first supported language in the browser’s preferences, with English as the default. Explicit URLs like `/en/` and `/zh-Hant/features/` always keep their language. Use the globe in Explore or the footer to switch languages on the current page.
 
 Mark English copy with `{{…}}` in HTML or `localize("…")` in JavaScript, then add the English key and its translation to each file in `locales/`. Policy keys follow the app’s Markdown, with `{link}` standing in for link destinations. Missing or obsolete translations fail the build.
 
 Each directory in `assets/localized/` contains the native screenshots for one language, its share card and `demo.json`. Refresh the captures and data together. The demo uses the app’s button frames, app names and alphabetical list positions to align the interactive controls. The original English captures and shared artwork stay in `assets/media/` and `assets/panel/`.
+
+## Changelog and indexing
+
+For each public release, add its version and publication date to the top of `RELEASES` in `build.py`. The build reads `docs/releases/v<version>.md` from the app repository. Translate the date and any new text in `locales/`.
+
+The sitemap lists the explicit language routes. To test localized 404 responses locally, run `npx wrangler@4 pages dev dist` instead of Python’s file server.
 
 ## Preview
 

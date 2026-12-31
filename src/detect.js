@@ -1,4 +1,4 @@
-// Only the four language-neutral URLs run this script. Explicit language URLs always win.
+// Only language-neutral URLs run this script. Explicit language URLs always win.
 for(const preference of navigator.languages){
  const locale=new Intl.Locale(preference)
  const language=locale.language==='zh'?'zh-'+locale.maximize().script:locale.language

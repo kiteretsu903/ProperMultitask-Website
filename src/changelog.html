@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+PAGE_METADATA
+<link rel="icon" href="LOGO">
+<style>
+DETAILS_CSS
+nav a,footer a,.language select{min-width:44px}
+.version{padding-inline-end:1rem}
+.version h2{letter-spacing:-.025em}
+.version time{display:block;margin-top:.35rem;color:var(--muted);font-size:.9375rem;letter-spacing:0}
+.version a{color:var(--link);font-size:.9375rem;gap:.25em}
+html[dir=rtl] .version span{transform:scaleX(-1)}
+.notes{color:var(--label);max-width:40rem;letter-spacing:-.012em}
+.notes p:first-child{font-size:1.5rem;line-height:1.17;letter-spacing:-.025em}
+.notes strong{font-weight:600}
+.notes p+p,.notes ul{margin-top:1rem}
+.notes ul{list-style:disc;padding-inline-start:1.2em}
+.notes li{padding-inline-start:.2em}
+.notes li::marker{color:var(--muted)}
+.notes ul~p{font-size:.9375rem;color:var(--muted)}
+.notes ul+p{margin-top:1.5rem}
+.notes ul~p+p{margin-top:.3rem}
+@media(max-width:42rem){
+ footer a:first-child{margin-inline-end:0}
+ .version{display:grid;grid-template-columns:1fr auto;align-items:center;padding:0;gap:.25rem .75rem;margin-bottom:1.75rem}
+ .version h2,.version time{margin:0}
+ .version a{grid-column:2;grid-row:1/3}
+ .notes p:first-child{font-size:1.3125rem}
+ nav [aria-current]{display:none}
+}
+LOCALE_CSS
+</style>
+</head>
+<body>
+<nav aria-label="ProperMultitask">
+<a class="brand" href="../"><img alt="" src="LOGO">ProperMultitask</a>
+<a href="../">{{Overview}}</a>
+<span aria-current="page">{{Changelog}}</span>
+</nav>
+<main>
+<h1>{{Changelog}}</h1>
+RELEASE_NOTES
+</main>
+<footer>
+<a href="../">{{Overview}}</a>
+<a href="../features/">{{All Features}}</a>
+<a href="../privacy/">{{Privacy Policy}}</a>
+<a href="../security/">{{Security}}</a>
+LANGUAGE_PICKER
+</footer>
+</body>
+</html>
