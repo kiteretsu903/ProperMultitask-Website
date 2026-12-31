@@ -18,8 +18,9 @@ a:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:5
 nav{position:sticky;top:10px;margin:10px auto 0;width:min(1024px,100% - 44px);display:flex;align-items:center;flex-wrap:wrap;padding:4px 20px;gap:0 24px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);font-size:.875rem}
 nav a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:var(--muted)}
 nav a[aria-current],.brand{color:var(--label);font-weight:600}
-.brand{margin-right:auto;gap:6px;letter-spacing:-.025em;font-size:1.1875rem}
+.brand{margin-inline-end:auto;gap:6px;letter-spacing:-.025em;font-size:1.1875rem}
 .brand img{width:29px;height:29px}
+footer{margin:0 auto 2rem;width:min(41rem,100% - 44px);color:var(--muted);font-size:.875rem}
 main{width:min(41rem,100% - 44px);margin:clamp(3rem,7vw,6rem) auto 6rem;overflow-wrap:anywhere}
 h1,h2,strong{font-weight:620;color:var(--label)}
 h1{font-size:clamp(2.375rem,5.3vw,4rem);line-height:1.08;letter-spacing:-.047em;margin:0}
@@ -35,20 +36,27 @@ h1+p+p{font-size:1.25rem;line-height:1.45;color:var(--label);letter-spacing:-.02
  nav{padding:2px 10px;gap:0 10px}
  .brand{font-size:.875rem}.brand img{width:21px;height:21px}
 }
+@media(max-width:460px){
+ html:is(:lang(de),:lang(ja),:lang(ru)) h1{font-size:clamp(1.625rem,8.4vw,2.375rem)}
+}
+@media(max-width:360px){nav [aria-current]{display:none}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
  nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 @media(prefers-contrast:more){:root{--muted:var(--label);--text:var(--label);--line:var(--label)}}
+
+LOCALE_CSS
 </style>
 </head>
 <body>
 <nav aria-label="ProperMultitask">
-<a class="brand" href="../index.html"><img alt="" src="LOGO">ProperMultitask</a>
-<a href="../privacy/index.html" CURRENT_privacy>Privacy</a>
-<a href="../security/index.html" CURRENT_security>Security</a>
+<a class="brand" href="../"><img alt="" src="LOGO">ProperMultitask</a>
+<a href="../privacy/" CURRENT_privacy>{{Privacy}}</a>
+<a href="../security/" CURRENT_security>{{Security}}</a>
 </nav>
 <main>
 CONTENT
 </main>
+<footer>LANGUAGE_PICKER</footer>
 </body>
 </html>

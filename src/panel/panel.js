@@ -62,7 +62,7 @@ const {resetBrowser,filterApps,closeFolder,warm}=(()=>{
   for(const key of '★ABCDEFGHIJKLMNOPQRSTUVWXYZ#'){
    const b=document.createElement('button')
    b.textContent=key;b.disabled=!sections.has(key)
-   b.setAttribute('aria-label','Jump to '+key)
+   b.setAttribute('aria-label',localize("Jump to {letter}").replace("{letter}",key))
    b.onclick=()=>{
     const y=listScroll.scrollTop
     listScroll.scrollTop=key==='A'?0:sections.get(key)

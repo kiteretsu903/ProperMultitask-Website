@@ -1,6 +1,6 @@
 const {display,winPlane,windows,switcher,clip,notes,note,apps,gestures,stickies,appearance,barArt,github,picker,windowLabel,previewLine,switchLine}=el
 const url=k=>'url('+assets[k]+')'
-const names=['Lago di Braies','Alpine Lake','Moraine Lake']
+const names=assets.titles
 function part(parent,tag,cls=''){
  const e=document.createElement(tag);e.className=cls;parent.append(e);return e
 }
@@ -87,7 +87,7 @@ function menu(open){
  $('main').inert=open
  header.classList.toggle('expanded',open)
  selector.setAttribute('aria-expanded',open)
- selector.setAttribute('aria-label',open?'Close navigation':'Explore')
+ selector.setAttribute('aria-label',open?localize("Close navigation"):localize("Explore"))
  if(open){
   for(const btn of navButtons){
    if(btn.dataset.to===at.id)btn.setAttribute('aria-current','location')
@@ -174,7 +174,7 @@ function highlight(i){
  selections[i].classList.add('shown')
 }
 const concept=['safariB','finderB','notesB']
-const titles=['Safari','Finder','Notes']
+const titles=[assets.names[0],assets.finder,assets.names[6]]
 let mode,chosen=0
 const wins=names.map((title,i)=>{
  const node=part(windows,'div','win')
@@ -197,7 +197,7 @@ function renderWindows(open,nextMode=mode){
  if(nextMode!==mode){
   mode=nextMode;chosen=0
   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
-  windowLabel.textContent=mode?'Window Switcher':'Window Previews'
+  windowLabel.textContent=mode?localize("Window Switcher"):localize("Window Previews")
   previewLine.hidden=!!mode;switchLine.hidden=!mode
   wins.forEach((node,i)=>node.querySelector('img').src=mode?assets[concept[i]]:photo(i))
  }
@@ -257,7 +257,7 @@ apps.src=assets.run9
 function setupTaskbar(){
 const sizes=assets.metrics.map(row=>row[0][2])
 const choices=[0,0,0,0], values=[0,0,sizes[0],0]
-const options=[['Light','Dark'],['Floating','Continuous'],['S','M','L'],['Center','Left']]
+const options=[[localize("Light"),localize("Dark")],[localize("Floating"),localize("Continuous")],['S','M','L'],[localize("Center"),localize("Left")]]
 const duration=[240,435,295,330]
 const canvas=barArt, ctx=canvas.getContext('2d')
 const foreground=document.createElement('canvas')
@@ -396,7 +396,7 @@ function draw(){
  ctx.clip(controls)
  let sum=0
  for(const [d,tw] of tones)for(const [s,sw] of weights(style))for(const [a,aw] of weights(align))for(const [k,kw] of scales){
-  const image=images['skin'+d+s+a+k], row=assets.metrics[k]
+  const image=images['skin'+d+s+a+k], row=assets.skinMetrics[k]
   const weight=tw*sw*aw*kw
   sum+=weight;ctx.globalAlpha=weight/sum
   row.forEach(([cx,w,height],j)=>{

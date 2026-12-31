@@ -9,6 +9,7 @@ button:focus-visible{outline:3px solid #065fce;outline-offset:4px}
 h1,h2,p{margin:0}
 h1,h2{letter-spacing:-.026em;font-size:clamp(2.4rem,min(5.4vw,10svh),7.5rem);line-height:1.04;font-weight:640}
 h1 span{color:#1465c4}
+html:lang(ja) h1 span{display:inline-block}
 #sky .download{margin-top:clamp(18px,2.9svh,36px)}
 @media(max-height:620px) and (orientation:landscape){#sky .download{margin-top:10px}}
 .download{font-size:1.04rem;font-weight:525;border-radius:99px;margin-top:clamp(20px,3.7vh,44px);padding:0 24px;min-height:48px;background:#0664cf;color:white;transition:transform .22s}
@@ -20,13 +21,13 @@ h1 span{color:#1465c4}
 #surround{position:absolute;inset:0;background:var(--blue) center/cover no-repeat}
 #intro{position:absolute;display:flex;justify-content:center;align-items:center;width:100%;white-space:nowrap;letter-spacing:-.03em;font-size:min(4.6vw,6svh,6rem);line-height:1.06;font-weight:645;color:#071632;z-index:2;pointer-events:none}
 #question{translate:var(--shift) 0;transition:translate .48s cubic-bezier(.22,.68,.24,1),color .32s}
-#answer{padding-left:.24em;opacity:0;transition:opacity .14s}
+#answer{padding-inline-start:.24em;opacity:0;transition:opacity .14s}
 #intro.answered #question{translate:0 0;color:#233e61}
 #intro.answered #answer{opacity:1;transition:opacity .32s ease-out .35s}
 @media(max-width:660px) and (orientation:portrait){
  #intro{flex-direction:column;font-size:min(8.2vw,5.6svh);gap:.08em}
  #question{translate:0 0}
- #answer{padding-left:0}
+ #answer{padding-inline-start:0}
 }
 #shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#f2f8ffbb,transparent 17%)}
 #hot{position:absolute;z-index:2;min-width:44px;min-height:44px;transform:translate(-50%,-50%)}
@@ -35,6 +36,7 @@ dialog{width:min(410px,90%);border:0;--corner:24px;padding:30px;color:inherit}di
 #intro,#launcherName{top:0}
 @media(max-width:820px){
 h1{font-size:9.1vw}h1 span{display:block}
+html:lang(ja) h1{font-size:8.3vw}
 }
 @media(max-height:620px) and (orientation:landscape){
 h1{font-size:min(5.5vw,8.3svh)}h1 span{display:inline}
@@ -70,63 +72,66 @@ BROWSE_css
 /* Suppress bounce as soon as the temporary bottom exists, before the first scroll event. */
 html:has(main[data-stop]){overscroll-behavior-y:none}
 main[data-stop]{max-height:var(--stop-height);overflow:clip}
-FEATURES_CSS</style>
+FEATURES_CSS
+LOCALE_CSS
+</style>
 <script>const assets=DATA</script>
 <div id="veil"></div>
 <header>
 <nav aria-label="ProperMultitask">
 <button class="brand" data-to="sky"><img src="LOGO" alt="">ProperMultitask</button>
-<button id="selector" aria-controls="chapList" aria-expanded="false"><span>Explore</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M5 15 15 5"/></svg></button>
-<button id="mini" class="download" inert>Download</button>
+<button id="selector" aria-controls="chapList" aria-expanded="false"><span>{{Explore}}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M5 15 15 5"/></svg></button>
+<button id="mini" class="download" inert>{{Download}}</button>
 <div id="chapList" inert>
+LANGUAGE_PICKER
 <div id="gallery">
-<button data-to="launch"><span class="art" id="appArt"><i></i></span>App Panel</button>
-<button data-to="workspace"><span class="art" id="winArt"></span>Windows</button>
-<button data-to="gestures"><span class="art" id="padArt"></span>Gestures</button>
-<button data-to="life"><span class="art" id="clipArt"></span>Clipboard</button>
-<button data-to="stickies"><span class="art" id="noteArt"></span>Stickies</button>
-<button data-to="running"><span class="art" id="runArt"></span>Running Apps</button>
-<button data-to="custom"><span class="art" id="customArt"></span>Customize</button>
+<button data-to="launch"><span class="art" id="appArt"><i></i></span>{{App Panel}}</button>
+<button data-to="workspace"><span class="art" id="winArt"></span>{{Windows}}</button>
+<button data-to="gestures"><span class="art" id="padArt"></span>{{Gestures}}</button>
+<button data-to="life"><span class="art" id="clipArt"></span>{{Clipboard}}</button>
+<button data-to="stickies"><span class="art" id="noteArt"></span>{{Stickies}}</button>
+<button data-to="running"><span class="art" id="runArt"></span>{{Running Apps}}</button>
+<button data-to="custom"><span class="art" id="customArt"></span>{{Customize}}</button>
 </div>
-<div id="order"><span>Free and open source.</span></div>
-<div id="more"><button data-to="sky">Overview</button><a href="./features/">All Features</a><button data-to="privacyInfo">Privacy</button><button id="source">GitHub ↗</button></div>
+<div id="order"><span>{{Free and open source.}}</span></div>
+<div id="more"><button data-to="sky">{{Overview}}</button><a href="./features/">{{All Features}}</a><button data-to="privacyInfo">{{Privacy}}</button><button id="source">GitHub ↗</button></div>
 </div>
 </nav></header>
 <main>
-<section id="sky"><h1>Your Mac. <span>Finally multitasking.</span></h1><div class="actions">
-<button class="download">Download for Mac</button>
-<a id="star" href="https://github.com/APP_REPO" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.9 3.1a1.2 1.2 0 0 1 2.2 0l2.45 5 5.5.8a1.2 1.2 0 0 1 .66 2.05l-3.98 3.88.94 5.47a1.2 1.2 0 0 1-1.74 1.27L12 18.98l-4.93 2.59a1.2 1.2 0 0 1-1.74-1.27l.94-5.47-3.98-3.88a1.2 1.2 0 0 1 .66-2.05l5.5-.8z"/></svg><span><span class="starInvite">Star on </span>GitHub</span><span id="stars">STAR_COUNT</span></a>
-<button id="tour">See it in action<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></button></div>
-<div id="poster"><div id="heroBar"><img alt="ProperMultitask showing the Apps button and open windows"><img id="previewHighlight" alt=""></div><div class="heroPreview"><img id="heroPreview" width="737" height="200" alt="Three windows open in Preview"></div><button id="firstApps" aria-label="Open Apps"></button></div>
+<section id="sky"><h1>{{Your Mac.}} <span>{{Finally multitasking.}}</span></h1><div class="actions">
+<button class="download">{{Download for Mac}}</button>
+<a id="star" href="https://github.com/APP_REPO" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.9 3.1a1.2 1.2 0 0 1 2.2 0l2.45 5 5.5.8a1.2 1.2 0 0 1 .66 2.05l-3.98 3.88.94 5.47a1.2 1.2 0 0 1-1.74 1.27L12 18.98l-4.93 2.59a1.2 1.2 0 0 1-1.74-1.27l.94-5.47-3.98-3.88a1.2 1.2 0 0 1 .66-2.05l5.5-.8z"/></svg><span class="starInvite">{{Star on GitHub}}</span><span class="starShort">GitHub</span><span id="stars">STAR_COUNT</span></a>
+<button id="tour">{{See it in action}}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></button></div>
+<div id="poster"><div id="heroBar"><img alt="{{ProperMultitask showing the Apps button and open windows}}"><img id="previewHighlight" alt=""></div><div class="heroPreview"><img id="heroPreview" width="737" height="200" alt="{{Three windows open in Preview}}"></div><button id="firstApps" aria-label="{{Open Apps}}"></button></div>
 </section><section id="launch">
 <div class="stage" id="page"><div id="desktop"><div id="surround"></div><div id="world">
-<img id="still" alt="ProperMultitask showing the Apps button and open windows">
+<img id="still" alt="{{ProperMultitask showing the Apps button and open windows}}">
 <div id="panel" hidden inert><div id="panelFace"><div id="surface">BROWSE_html</div></div></div>
 </div>
-<div id="shade"></div><button id="hot" aria-label="Apps"></button></div>
+<div id="shade"></div><button id="hot" aria-label="{{Apps}}"></button></div>
 <div id="panelFoot">
-<div id="keep">Keep scrolling<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<p id="panelNotice">App names and icons are shown for illustration only. <span>No affiliation or endorsement is implied.</span></p>
+<div id="keep">{{Keep scrolling}}<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<p id="panelNotice">{{App names and icons are shown for illustration only.}} <span>{{No affiliation or endorsement is implied.}}</span></p>
 </div>
-<p id="launcherName" class="feature">App Panel</p><h2 id="intro"><span id="question">Remember Launchpad?</span> <span id="answer">We do. And Better.</span></h2>
+<p id="launcherName" class="feature">{{App Panel}}</p><h2 id="intro"><span id="question">{{Remember Launchpad?}}</span> <span id="answer">{{We do. And Better.}}</span></h2>
 </div></section>
 FEATURES_HTML
 </main>
-<dialog><h2></h2><p></p><button>Close</button></dialog>
+<dialog><h2></h2><p></p><button>{{Close}}</button></dialog>
 <dialog id="credits" aria-labelledby="creditsTitle">
-<form method="dialog"><h2 id="creditsTitle">Credits</h2><button autofocus>Done</button></form>
+<form method="dialog"><h2 id="creditsTitle">{{Credits}}</h2><button autofocus>{{Done}}</button></form>
 <h3>Unsplash</h3>
-<a href="https://unsplash.com/photos/swirling-light-blue-ribbons-create-an-abstract-design-fZTKBU8OqXk" target="_blank" rel="noopener noreferrer"><img data-art="blue" loading="lazy" alt=""><span>Blue ribbons</span><span>Pawel Czerwinski</span></a>
-<a href="https://unsplash.com/photos/an-abstract-image-of-wavy-lines-on-a-light-blue-background-57-LCZnU1SM" target="_blank" rel="noopener noreferrer"><img data-art="paper" loading="lazy" alt=""><span>Soft layers</span><span>Pawel Czerwinski</span></a>
-<a href="https://unsplash.com/photos/teal-abstract-waves-with-shadows-QiQqHm8aaUM" target="_blank" rel="noopener noreferrer"><img data-art="teal" loading="lazy" alt=""><span>Teal waves</span><span>Pawel Czerwinski</span></a>
-<a href="https://unsplash.com/photos/background-pattern-XedmBzPukeU" target="_blank" rel="noopener noreferrer"><img data-art="sunset" loading="lazy" alt=""><span>Peach waves</span><span>Marko Brečić</span></a>
+<a href="https://unsplash.com/photos/swirling-light-blue-ribbons-create-an-abstract-design-fZTKBU8OqXk" target="_blank" rel="noopener noreferrer"><img data-art="blue" loading="lazy" alt=""><span>{{Blue ribbons}}</span><span>Pawel Czerwinski</span></a>
+<a href="https://unsplash.com/photos/an-abstract-image-of-wavy-lines-on-a-light-blue-background-57-LCZnU1SM" target="_blank" rel="noopener noreferrer"><img data-art="paper" loading="lazy" alt=""><span>{{Soft layers}}</span><span>Pawel Czerwinski</span></a>
+<a href="https://unsplash.com/photos/teal-abstract-waves-with-shadows-QiQqHm8aaUM" target="_blank" rel="noopener noreferrer"><img data-art="teal" loading="lazy" alt=""><span>{{Teal waves}}</span><span>Pawel Czerwinski</span></a>
+<a href="https://unsplash.com/photos/background-pattern-XedmBzPukeU" target="_blank" rel="noopener noreferrer"><img data-art="sunset" loading="lazy" alt=""><span>{{Peach waves}}</span><span>Marko Brečić</span></a>
 <a href="https://unsplash.com/photos/sun-setting-over-a-rocky-coastline-and-the-ocean-Up2EkAZ4shM" target="_blank" rel="noopener noreferrer"><img data-art="dusk" loading="lazy" alt=""><span>Sea Ranch</span><span>Aleh Tsikhanau</span></a>
-<a href="https://unsplash.com/photos/brown-house-near-body-of-water-zAjdgNXsMeg" target="_blank" rel="noopener noreferrer"><img data-art="lake0" loading="lazy" alt=""><span>Lakeside boathouse</span><span>Luca Bravo</span></a>
-<a href="https://unsplash.com/photos/three-brown-wooden-boat-on-blue-lake-water-taken-at-daytime-T7K4aEPoGGk" target="_blank" rel="noopener noreferrer"><img data-art="lake1" loading="lazy" alt=""><span>Boats on Lago di Braies</span><span>Pietro De Grandi</span></a>
+<a href="https://unsplash.com/photos/brown-house-near-body-of-water-zAjdgNXsMeg" target="_blank" rel="noopener noreferrer"><img data-art="lake0" loading="lazy" alt=""><span>{{Lakeside boathouse}}</span><span>Luca Bravo</span></a>
+<a href="https://unsplash.com/photos/three-brown-wooden-boat-on-blue-lake-water-taken-at-daytime-T7K4aEPoGGk" target="_blank" rel="noopener noreferrer"><img data-art="lake1" loading="lazy" alt=""><span>{{Boats on Lago di Braies}}</span><span>Pietro De Grandi</span></a>
 <a href="https://unsplash.com/photos/mountain-reflection-on-body-of-water-DlkF4-dbCOU" target="_blank" rel="noopener noreferrer"><img data-art="lake2" loading="lazy" alt=""><span>Moraine Lake</span><span>garrett parker</span></a>
 <h3>NASA</h3>
-<a href="https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?mission=ISS064&amp;roll=E&amp;frame=2877" target="_blank" rel="noopener noreferrer"><img data-art="earth" loading="lazy" alt=""><span>Earth from orbit</span><span>ISS064-E-2877</span></a>
-<p>Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center.</p>
+<a href="https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?mission=ISS064&amp;roll=E&amp;frame=2877" target="_blank" rel="noopener noreferrer"><img data-art="earth" loading="lazy" alt=""><span>{{Earth from orbit}}</span><span>ISS064-E-2877</span></a>
+<p>{{Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center.}}</p>
 </dialog>
 <script>
 const $=s=>document.querySelector(s),el=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
@@ -134,6 +139,11 @@ const {page,sky,desktop,world,still,hot,shade,surround,intro,answer,tour,workspa
 const header=$('header'),reduce=matchMedia('(prefers-reduced-motion:reduce)')
 const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t,step=(x,a,b)=>{let t=clamp((x-a)/(b-a));return t*t*(3-2*t)}
 const px=v=>v+'px'
+const [appsX,appsWidth]=assets.metrics[0][0],appsCenter=appsX+appsWidth/2
+const [previewX,previewWidth]=assets.metrics[0][5]
+poster.style.setProperty('--apps-offset',px(720-appsCenter))
+poster.style.setProperty('--apps-width',px(appsWidth))
+el.previewHighlight.style.clipPath='inset(0 '+px(1440-previewX-previewWidth-2)+' 0 '+px(previewX-2)+')'
 // First quadrant, from the straight horizontal edge to the straight vertical edge.
 // SwiftUI compresses the two tangent handles when the adjoining corners meet.
 const [regular,tight,unit,offsetUnit]=assets.curves
@@ -179,11 +189,16 @@ function resize(){
  releaseLanding()
  W=page.clientWidth;H=page.clientHeight
  poster.style.setProperty('--hero-scale',Math.min(1,poster.clientWidth/864,poster.clientHeight/320))
+ header.style.setProperty('--download-width',px(mini.offsetWidth))
+ header.style.setProperty('--explore-width',px(selector.querySelector('span').offsetWidth))
+ intro.style.fontSize=''
+ const line=getComputedStyle(intro).flexDirection==='column'?Math.max(el.question.offsetWidth,answer.offsetWidth):el.question.offsetWidth+answer.offsetWidth
+ if(line>W*.94)intro.style.fontSize=px(parseFloat(getComputedStyle(intro).fontSize)*W*.94/line)
  titleHeight=intro.offsetHeight
  lead=launch.offsetTop
  workStart=workspace.offsetTop
  launchStop=Math.round(workStart-1.13*H)
- intro.style.setProperty('--shift',px(answer.offsetWidth/2))
+ intro.style.setProperty('--shift',px(answer.offsetWidth*(document.dir==='rtl'?-.5:.5)))
  B=Math.min(W*.92,H*1.24,1440)
  downloadEdge=sky.querySelector('.download').getBoundingClientRect().bottom+scrollY-60
  const planes=[...document.querySelectorAll('.plane')]
@@ -293,8 +308,8 @@ addEventListener('keydown',e=>{
 let tween=null,automatic=false,openTimer
 function paint(values){
  const [position,size,alpha,blur,corner]=values
- const w=mix(66.4,1000,size),h=mix(25.6,721,size)
- const x=mix(363.3,720,position)-w/2,y=mix(854.2,473.5,position)-h/2
+ const w=mix(appsWidth,1000,size),h=mix(25.6,721,size)
+ const x=mix(appsCenter,720,position)-w/2,y=mix(854.2,473.5,position)-h/2
  const sx=w/1000,sy=h/721
  Object.assign(panel.style,{transform:'translate3d('+px(x)+','+px(y)+',0)',opacity:clamp(size*8)})
  // Keep the native corner radii and uniform icon scale as the glass changes aspect ratio.
@@ -358,7 +373,7 @@ function layoutLaunch(){
  el.panelFoot.style.top=px(bottom+Math.min(20,(H-bottom-footHeight)/2))
  const offset=top
  world.style.transform='translate3d('+px((W-1440*scale)/2)+','+px(offset)+',0) scale('+scale+')'
- Object.assign(hot.style,{left:px(W*.5-356.7*scale),top:px(offset+854.2*scale),width:px(66.4*scale),height:px(25.6*scale)})
+ Object.assign(hot.style,{left:px(W*.5-(720-appsCenter)*scale),top:px(offset+854.2*scale),width:px(appsWidth*scale),height:px(25.6*scale)})
  captionStart=H*.084
  const panelTop=top+113*scale
  captionEnd=Math.min(bar+(panelTop-bar)*(W<=820?.65:.5)+labelHeight/2,panelTop-margin-titleHeight/2)
@@ -553,13 +568,13 @@ function modal(h,p){$('dialog h2').textContent=h;$('dialog p').textContent=p;dia
 if(PUBLIC_REPO){
  fetch('https://api.github.com/repos/APP_REPO',{referrerPolicy:'no-referrer',credentials:'omit'})
   .then(r=>r.ok?r.json():null)
-  .then(repo=>{if(repo)el.stars.textContent=repo.stargazers_count.toLocaleString('en-US')})
+  .then(repo=>{if(repo)el.stars.textContent=repo.stargazers_count.toLocaleString(document.documentElement.lang)})
   .catch(()=>{}) // Keep the build-time count if GitHub is unavailable.
 }else{
  el.star.onclick=event=>{event.preventDefault();el.source.click()}
 }
-el.source.onclick=()=>modal('Open source','The GitHub repository will be linked here when it becomes public.')
-document.querySelectorAll('.download').forEach(n=>n.onclick=()=>modal('ProperMultitask for Mac','The installer will be available here at launch.'))
+el.source.onclick=()=>modal(localize("Open source"),localize("The GitHub repository will be linked here when it becomes public."))
+document.querySelectorAll('.download').forEach(n=>n.onclick=()=>modal(localize("ProperMultitask for Mac"),localize("The installer will be available here at launch.")))
 $('dialog button').onclick=()=>dialog.close()
 cut(still,assets.metrics[0].map(([x,w,h,,icon],i)=>{
  const side=i<4?h*.65:icon

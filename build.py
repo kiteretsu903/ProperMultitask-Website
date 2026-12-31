@@ -20,10 +20,35 @@ SITE = "https://proper-multitask.com"
 SHARE_ORIGIN = escape(os.environ.get("SHARE_ORIGIN", SITE).rstrip("/"))
 
 
-def metadata(path, title, description):
+LANGUAGES = {
+    "en": "English", "zh-Hans": "简体中文", "zh-Hant": "繁體中文", "ja": "日本語",
+    "ko": "한국어", "es": "Español", "fr": "Français", "de": "Deutsch",
+    "pt-BR": "Português (Brasil)", "ru": "Русский", "ar": "العربية", "hi": "हिन्दी",
+}
+
+
+def route(language, page):
+    return f"/{language}{page}" if language else page
+
+
+def metadata(language, page, title, description, translate):
+    path = route(language or "en", page)
+    alternates = "\n".join(
+        f'<link rel="alternate" hreflang="{lang or "x-default"}" href="{SITE}{route(lang, page)}">'
+        for lang in (*LANGUAGES, "")
+    )
+    detect = ""
+    if not language:
+        script = (SRC / "detect.js").read_text().replace("LANGUAGES", json.dumps(list(LANGUAGES)))
+        script = script.replace("PAGE_PATH", json.dumps(page))
+        detect = f"<script>{script}</script>"
+    share = route(language if language != "en" else "", "/share.jpg")
+    image_alt = escape(translate("ProperMultitask showing three window previews above the Mac taskbar."))
     title = escape(title)
     description = escape(description)
-    return f"""<title>{title}</title>
+    return f"""{detect}
+{alternates}
+<title>{title}</title>
 <meta name="description" content="{description}">
 <link rel="canonical" href="{SITE}{path}">
 <meta property="og:type" content="website">
@@ -31,10 +56,10 @@ def metadata(path, title, description):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{SHARE_ORIGIN}{path}">
-<meta property="og:image" content="{SHARE_ORIGIN}/images/share.jpg">
+<meta property="og:image" content="{SHARE_ORIGIN}/images{share}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ProperMultitask showing three window previews above the Mac taskbar.">
+<meta property="og:image:alt" content="{image_alt}">
 <meta name="twitter:card" content="summary_large_image">"""
 
 
@@ -44,8 +69,11 @@ def inline(path):
 
 
 def external(path):
-    shutil.copyfile(path, OUT / "images" / path.name)
-    return "images/" + path.name
+    dest = Path("images") / path.name
+    if path.parent.parent == ASSETS / "localized":
+        dest = Path("images") / path.parent.name / path.name
+    shutil.copyfile(path, OUT / dest)
+    return "/" + dest.as_posix()
 
 
 def motion(name):
@@ -80,7 +108,33 @@ def demo_assets():
         for p in sorted((ASSETS / "panel").glob("*.webp"))
     }
     data["metrics"] = [motion(f"ink0{i}") for i in range(3)]
-    return json.dumps(data, separators=(",", ":"))
+    data["skinMetrics"] = data["metrics"]
+    data["finder"] = "Finder"
+    data["titles"] = ["Lago di Braies", "Alpine Lake", "Moraine Lake"]
+    return data
+
+
+def localized_demo(language, base):
+    # Native captures and their layout come from the same AppKit run.
+    source = ASSETS / "localized" / language
+    (OUT / "images" / language).mkdir(exist_ok=True)
+    external(source / "share.jpg")
+    demo = json.loads((source / "demo.json").read_text())
+    data = dict(base, full=base["full"].copy(), art=base["art"].copy())
+    for key in ("titles", "finder", "names", "metrics"):
+        data[key] = demo[key]
+    native = base["native"]
+    data["native"] = dict(native, list=demo["list"], height=demo["height"], folders=[
+        dict(folder, name=demo["folders"][folder["name"]]) for folder in native["folders"]
+    ])
+    for key in ("closed", "panelBar", "heroPreview", "toolbar", "notes", "floating",
+                "ink00", "ink01", "ink02", "ink10", "ink11", "ink12"):
+        data[key] = inline(source / f"{key}.webp")
+    for key in ("opened", "photos", "clipboard", "run9", "selection0", "selection1", "selection2"):
+        data[key] = inline(source / f"{key}-preview.webp")
+        data["full"][key] = external(source / f"{key}.webp")
+    data["art"]["second"] = external(source / "second.webp")
+    return data
 
 
 def thumbnail(match):
@@ -89,12 +143,8 @@ def thumbnail(match):
     return f'{attribute}="{inline(ASSETS / "thumbnails" / (key + ".webp"))}"'
 
 
-def homepage(logo, app_dir):
+def homepage(app_dir):
     html = (SRC / "page.html").read_text()
-    html = html.replace("PAGE_METADATA", metadata(
-        "/", "ProperMultitask for Mac — Taskbar, Window Previews and App Launcher",
-        "Preview and switch between windows, launch apps and manage your Mac with trackpad gestures. ProperMultitask is free and open source.",
-    ))
     for ext in ("css", "html", "js"):
         html = html.replace("FEATURES_" + ext.upper(), (SRC / f"features.{ext}").read_text())
         html = html.replace("BROWSE_" + ext, (SRC / "panel" / f"panel.{ext}").read_text())
@@ -103,52 +153,112 @@ def homepage(logo, app_dir):
     html = html.replace("APP_REPO", APP).replace("STAR_COUNT", stars)
     html = html.replace("PUBLIC_REPO", json.dumps(repo is not None and not repo["private"]))
     html = re.sub(r'data-art="(\w+)"', thumbnail, html)
-    html = html.replace("LOGO", logo).replace("DATA", demo_assets())
-    (OUT / "index.html").write_text(html)
+    return html
 
 
-def all_features(logo):
-    html = (SRC / "all-features.html").read_text().replace("LOGO", logo)
-    html = html.replace("PAGE_METADATA", metadata(
-        "/features/", "All Features — ProperMultitask for Mac",
-        "Explore ProperMultitask’s Mac taskbar, window previews, Launchpad alternative, trackpad gestures and clipboard history. Check macOS and Rectangle compatibility.",
-    ))
+def all_features(data):
+    html = (SRC / "all-features.html").read_text()
     # Clip the native taskbar capture to the same buttons as the homepage.
+    row = data["metrics"][0]
+    left = int(row[0][0]) - 1
+    width = 1440 - 2 * left
+    finder_end = round(row[4][0] + row[4][1] + 1 - left)
+    html = html.replace("BAR_LEFT", str(left)).replace("BAR_WIDTH", str(width)).replace("FINDER_END", str(finder_end))
     buttons = "".join(
         f'<rect x="{x}" y="{27-h}" width="{w}" height="{h}" rx="8"/>'
-        for x, w, h, *_ in motion("ink00")
+        for x, w, h, *_ in row
     )
-    html = html.replace("BAR_BUTTONS", buttons).replace("PANEL_BAR", inline(MEDIA / "panelBar.webp"))
+    html = html.replace("BAR_BUTTONS", buttons).replace("PANEL_BAR", data["panelBar"])
     html = html.replace("CREATIVE", inline(ASSETS / "panel" / "creative.webp"))
-    dest = OUT / "features"
-    dest.mkdir(exist_ok=True)
-    (dest / "index.html").write_text(html)
+    return html
 
 
-def policies(logo, app_dir):
-    template = (SRC / "policy.html").read_text().replace("LOGO", logo)
+def policy_source(app_dir, name):
+    filename = name.upper() + ".md"
+    if app_dir:
+        return (app_dir / filename).read_text()
+    return subprocess.check_output([
+        "gh", "api", f"repos/{APP}/contents/{filename}?ref=main",
+        "-H", "Accept: application/vnd.github.raw+json",
+    ], text=True)
+
+
+def policy(name, markdown, translate):
+    # The app owns the sections, copy and link targets. A changed paragraph
+    # needs a matching translation before the website can be built.
+    lines = []
+    for line in markdown.splitlines():
+        prefix, text = re.fullmatch(r"(#{1,6} )?(.*)", line).groups()
+        if text:
+            links = re.findall(r"\]\(([^)]+)\)", text)
+            text = translate(re.sub(r"\]\([^)]+\)", "]({link})", text))
+            for link in links:
+                text = text.replace("{link}", link, 1)
+        lines.append((prefix or "") + text)
+    body = subprocess.check_output([
+        "pandoc", "-f", "gfm-raw_html", "-t", "html5", "--wrap=none", "--email-obfuscation=none",
+    ], input="\n".join(lines), text=True)
+    if "**" in body:
+        raise ValueError(f"Unrendered emphasis in {name}: {body}")
+    body = body.replace('href="PRIVACY.md"', 'href="../privacy/"')
+    html = (SRC / "policy.html").read_text().replace("CURRENT_" + name, 'aria-current="page"')
+    html = re.sub("CURRENT_(privacy|security)", "", html).replace("CONTENT", body)
+    return html, lines[0].removeprefix("# ") + " | ProperMultitask"
+
+
+def language_picker(language, page):
+    options = []
+    for code, name in LANGUAGES.items():
+        selected = " selected" if code == (language or "en") else ""
+        direction = "rtl" if code == "ar" else "ltr"
+        options.append(f'<option value="{route(code, page)}" lang="{code}" dir="{direction}"{selected}>{name}</option>')
+    return (SRC / "language.html").read_text().replace("OPTIONS", "".join(options))
+
+
+def build(language, home, features, policies, logo, data):
+    catalog = json.loads((Path("locales") / f"{language}.json").read_text()) if language and language != "en" else None
+    used = set()
+
+    def translate(key):
+        used.add(key)
+        if catalog is None:
+            return key
+        if not catalog.get(key, "").strip():
+            raise ValueError(f"Missing {language} translation: {key}")
+        value = catalog[key]
+        for token in ("{letter}", "{command}", "]({link})", "**"):
+            if key.count(token) != value.count(token):
+                raise ValueError(f"{language}: expected {token} in {key}")
+        return value
+
+    def write(page, template, title, description):
+        lang = language or "en"
+        direction = "rtl" if lang == "ar" else "ltr"
+        html = template.replace('<html lang="en">', f'<html lang="{lang}" dir="{direction}">')
+        html = html.replace("LANGUAGE_PICKER", language_picker(language, page))
+        html = html.replace("PAGE_METADATA", metadata(language, page, title, translate(description), translate))
+        html = html.replace("LOCALE_CSS", (SRC / "language.css").read_text())
+        # HTML text/attributes and JS strings require different escaping.
+        html = re.sub(r"\{\{(.+?)\}\}", lambda m: escape(translate(m[1])), html)
+        html = re.sub(r'localize\("([^"]+)"\)', lambda m: json.dumps(translate(m[1])).replace("<", r"\u003c"), html)
+        html = html.replace("{command}", '<kbd aria-label="Command">⌘</kbd>')
+        html = html.replace("LOGO", logo).replace("const assets=DATA", "const assets=" + data)
+        dest = OUT / route(language, page).strip("/")
+        dest.mkdir(parents=True, exist_ok=True)
+        (dest / "index.html").write_text(html)
+
+    write("/", home, translate("ProperMultitask for Mac — Taskbar, Window Previews and App Launcher"),
+          "Preview and switch between windows, launch apps and manage your Mac with trackpad gestures. ProperMultitask is free and open source.")
+    write("/features/", features, translate("All Features — ProperMultitask for Mac"),
+          "Explore ProperMultitask’s Mac taskbar, window previews, Launchpad alternative, trackpad gestures and clipboard history. Check macOS and Rectangle compatibility.")
     for name, description in (
         ("privacy", "How ProperMultitask handles window previews, clipboard history, notes and update checks on your Mac."),
         ("security", "How to report a security issue privately and how ProperMultitask protects your data and verifies updates."),
     ):
-        filename = name.upper() + ".md"
-        if app_dir:
-            markdown = (app_dir / filename).read_text()
-        else:
-            markdown = subprocess.check_output([
-                "gh", "api", f"repos/{APP}/contents/{filename}?ref=main",
-                "-H", "Accept: application/vnd.github.raw+json",
-            ], text=True)
-        body = subprocess.check_output([
-            "pandoc", "-f", "gfm", "-t", "html5", "--wrap=none", "--email-obfuscation=none",
-        ], input=markdown, text=True)
-        body = body.replace('href="PRIVACY.md"', 'href="../privacy/index.html"')
-        title = markdown.splitlines()[0].removeprefix("# ")
-        html = template.replace("PAGE_METADATA", metadata(f"/{name}/", f"{title} | ProperMultitask", description))
-        html = html.replace("CURRENT_" + name, 'aria-current="page"')
-        dest = OUT / name
-        dest.mkdir(exist_ok=True)
-        (dest / "index.html").write_text(re.sub("CURRENT_(privacy|security)", "", html).replace("CONTENT", body))
+        page_html, title = policy(name, policies[name], translate)
+        write(f"/{name}/", page_html, title, description)
+    if catalog and catalog.keys() - used:
+        raise ValueError(f"Obsolete {language} translations: {catalog.keys() - used}")
 
 
 if __name__ == "__main__":
@@ -156,6 +266,8 @@ if __name__ == "__main__":
     external(ASSETS / "social" / "share.jpg")
     logo = inline(MEDIA / "logo.webp")
     app_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-    policies(logo, app_dir)
-    homepage(logo, app_dir)
-    all_features(logo)
+    policies = {name: policy_source(app_dir, name) for name in ("privacy", "security")}
+    home, base = homepage(app_dir), demo_assets()
+    for language in ("", *LANGUAGES):
+        data = base if language in ("", "en") else localized_demo(language, base)
+        build(language, home, all_features(data), policies, logo, json.dumps(data, separators=(",", ":")).replace("<", r"\u003c"))
