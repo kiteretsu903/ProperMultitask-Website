@@ -77,6 +77,20 @@ def homepage(logo):
     (OUT / "index.html").write_text(html)
 
 
+def all_features(logo):
+    html = (SRC / "all-features.html").read_text().replace("LOGO", logo)
+    # Clip the native taskbar capture to the same buttons as the homepage.
+    buttons = "".join(
+        f'<rect x="{x}" y="{27-h}" width="{w}" height="{h}" rx="8"/>'
+        for x, w, h, *_ in motion("ink00")
+    )
+    html = html.replace("BAR_BUTTONS", buttons).replace("PANEL_BAR", inline(MEDIA / "panelBar.webp"))
+    html = html.replace("CREATIVE", inline(ASSETS / "panel" / "creative.webp"))
+    dest = OUT / "features"
+    dest.mkdir(exist_ok=True)
+    (dest / "index.html").write_text(html)
+
+
 def policies(logo, app_dir):
     template = (SRC / "policy.html").read_text().replace("LOGO", logo)
     for name in ("privacy", "security"):
@@ -104,3 +118,4 @@ if __name__ == "__main__":
     logo = inline(MEDIA / "logo.webp")
     policies(logo, Path(sys.argv[1]) if len(sys.argv) > 1 else None)
     homepage(logo)
+    all_features(logo)

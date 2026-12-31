@@ -1,6 +1,6 @@
 # ProperMultitask website
 
-The site is static HTML, CSS and JavaScript. Edit the landing page in `src/page.html`, the feature sections in `src/features.*`, and the App Panel demo in `src/panel/`. The optimized images, thumbnails and motion data in `assets/` are ready to use. Building does not require macOS or a running copy of the app.
+The site is static HTML, CSS and JavaScript. Edit the landing page in `src/page.html`, the homepage demos in `src/features.*`, the All Features page in `src/all-features.html`, and the App Panel demo in `src/panel/`. The optimized images, thumbnails and motion data in `assets/` are ready to use. Building does not require macOS or a running copy of the app.
 
 ## Build
 

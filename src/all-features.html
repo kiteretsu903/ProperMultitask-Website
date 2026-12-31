@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Features — ProperMultitask for Mac</title>
+<meta name="description" content="Explore the Mac taskbar, window previews, Launchpad alternative, trackpad gestures, Rectangle integration, clipboard history and keyboard shortcuts in ProperMultitask.">
+<link rel="canonical" href="https://proper-multitask.com/features/">
+<link rel="icon" href="LOGO">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#fff;--label:#1d1d1f;--text:#515154;--muted:#616168;--line:#d2d2d7;--glass:#ffffffed;--key:#f5f5f7;--link:#06c;scroll-padding-top:5rem}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#101012;--label:#f5f5f7;--text:#d1d1d6;--muted:#aeaeb4;--line:#424245;--glass:#19191bef;--key:#27272a;--link:#77bbff}
+}
+body{margin:0;background:var(--bg);color:var(--label);font:1.0625rem/1.48 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;text-underline-offset:.16em;display:inline-flex;align-items:center;min-height:44px}
+a:hover,a:focus-visible{text-decoration:underline}
+a:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:5px}
+nav{position:sticky;z-index:1;top:10px;margin:10px auto 0;width:min(1024px,100% - 44px);padding:4px 20px;display:flex;align-items:center;flex-wrap:wrap;gap:0 24px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:18px;box-shadow:inset 0 0 0 1px #8883;font-size:.875rem}
+.brand{margin-right:auto;gap:6px;letter-spacing:-.025em;font-size:1.1875rem;font-weight:600}
+.brand img{width:29px;height:29px}
+nav [aria-current]{color:var(--muted)}
+main,footer{width:min(980px,100% - 48px);margin:auto}
+h1,h2,h3,p{margin:0}
+h1{margin:clamp(3.5rem,7vw,6rem) 0 clamp(2.5rem,5vw,4rem);font-size:clamp(2.5rem,5vw,4rem);letter-spacing:-.047em;line-height:1.06;font-weight:640}
+section{display:grid;grid-template-columns:25% 1fr;padding:clamp(2.25rem,4.5vw,3.5rem) 0;border-top:1px solid var(--line)}
+h2{font-size:1.5rem;letter-spacing:-.028em;line-height:1.16;padding-right:1.25rem;text-wrap:balance}
+h2,h3{font-weight:600}
+h3{font-size:inherit;letter-spacing:-.016em}
+h3:not(:first-child){margin-top:1.25rem}
+p{color:var(--text);max-width:40rem;text-wrap:pretty}
+p+p,h3+p{margin-top:.25rem}
+.bar{overflow:hidden;margin:1.625rem 0 .25rem}
+.bar svg{display:block;width:100%;height:auto}
+.illustrated{display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem}
+.folder{flex:none;display:grid;grid-template-columns:repeat(3,1fr);width:104px;height:104px;gap:2px;padding:6px;border-radius:24px;background:linear-gradient(135deg,#e6f7ff,#cce7fb);box-shadow:inset 0 0 0 1px #00215f12,0 2px 6px #00215f12}
+.folder i{background-image:url("CREATIVE");background-size:400% 300%;background-position:var(--x,0%) var(--y,0%)}
+.folder i:nth-child(3n+2){--x:33.3333%}
+.folder i:nth-child(3n){--x:66.6667%}
+.folder i:nth-child(n+4){--y:50%}
+.folder i:nth-child(n+7){--y:100%}
+.folder span{display:grid;grid-template-columns:1fr 1fr}
+.folder span i:nth-child(1){--x:66.6667%;--y:100%}
+.folder span i:nth-child(2){--x:100%;--y:100%}
+.folder span i:nth-child(3){--x:100%}
+.folder span i:nth-child(4){--x:100%}
+.pad{flex:none;width:104px;margin-top:.25rem}
+kbd{display:inline-block;font:500 .875rem/1.65 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;min-width:1.9rem;padding:0 .4rem;text-align:center;border-radius:6px;border:1px solid var(--line);box-shadow:0 1px var(--line);background:var(--key);color:var(--label)}
+.keys p+p{margin-top:.65rem}
+footer{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:0 1.5rem;padding:1rem 0 2rem;color:var(--muted);font-size:.875rem}
+footer a:first-child{margin-right:auto}
+@media(max-width:50rem){
+ section{grid-template-columns:31% 1fr}
+}
+@media(max-width:42rem){
+ nav{width:calc(100% - 20px);padding:3px 12px;gap:0 14px;font-size:.8125rem}
+ .brand{font-size:1rem;gap:4px}.brand img{width:24px;height:24px}
+ section{display:block}h2{margin-bottom:1.25rem}
+ .illustrated{flex-direction:column-reverse;gap:1.25rem}
+ .bar{margin-top:1.25rem}
+ footer{gap:0 1rem}
+}
+/* On phones show the controls through Finder at a readable scale. */
+@media(max-width:30rem){
+ .bar{max-width:320px}
+ .bar svg{width:calc(100% * 782 / 316)}
+}
+@media(max-width:24rem){nav [aria-current]{display:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media(prefers-contrast:more){:root{--muted:var(--label);--text:var(--label);--line:var(--label)}}
+</style>
+</head>
+<body>
+<nav aria-label="ProperMultitask">
+<a class="brand" href="../"><img alt="" src="LOGO">ProperMultitask</a>
+<a href="../">Overview</a>
+<span aria-current="page">All Features</span>
+</nav>
+<main>
+<h1>All Features</h1>
+
+<section id="taskbar">
+<h2>Taskbar</h2>
+<div>
+<p>See open windows by name. Click a taskbar button to bring a window forward, minimize it or restore it.</p>
+<div class="bar" aria-hidden="true"><svg viewBox="329 0 782 28">
+<clipPath id="buttons">BAR_BUTTONS</clipPath>
+<image width="1440" height="28" href="PANEL_BAR" clip-path="url(#buttons)"/>
+</svg></div>
+<h3>Window grouping</h3>
+<p>Keep windows separate or group them by app. Choose how each app appears and turn on middle-click to close a window.</p>
+<h3>Pinned apps</h3>
+<p>Pin frequently used apps, rearrange them and show notification badges. Hide apps you don’t want on the taskbar.</p>
+</div>
+</section>
+
+<section id="window-previews">
+<h2>Window Previews</h2>
+<div>
+<p>Hover over an app to see thumbnails of its windows. Click a preview to switch directly to that window.</p>
+<h3>Full-size previews</h3>
+<p>Pause over a thumbnail to see the window at full size. Dim other windows to make the details easier to read.</p>
+<p>Adjust the preview height, delay and image quality.</p>
+</div>
+</section>
+
+<section id="window-switcher">
+<h2>Window Switcher</h2>
+<div>
+<p>Use Command-Tab to switch between individual windows. Move through the grid with the arrow keys or cycle through windows in the same app.</p>
+<p>Choose whether to include minimized windows, hidden apps and windows on other desktops.</p>
+<p>Close a window or quit an app directly from the switcher.</p>
+</div>
+</section>
+
+<section id="app-panel">
+<h2>App Panel</h2>
+<div class="illustrated">
+<div>
+<p>App Panel is a Launchpad alternative for Mac. Pinch with four or five fingers, then type to find and open an app.</p>
+<h3>Home</h3>
+<p>Arrange apps in a grid, group them in folders and swipe between pages. Adjust the panel size and grid density.</p>
+<h3>Categories</h3>
+<p>Create your own categories. On supported Macs, Apple Intelligence can sort your apps for you.</p>
+<h3>List</h3>
+<p>Browse alphabetically and keep your most used apps at the top.</p>
+</div>
+<div class="folder" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span><i></i><i></i><i></i><i></i></span></div>
+</div>
+</section>
+
+<section id="window-gestures">
+<h2>Window Gestures</h2>
+<div class="illustrated">
+<div>
+<p>Point at a window and swipe with three or four fingers on the trackpad. Assign an action to each direction, adjust sensitivity and exclude specific apps.</p>
+<h3>Window tiling</h3>
+<p>Move a window to a half or corner of the screen, center it, fill the desktop or send it to another display.</p>
+<p>Automatic mode uses Rectangle when it’s running. Otherwise, it uses built-in window tiling on macOS 15 or later.</p>
+</div>
+<svg class="pad" viewBox="0 0 106 70" aria-hidden="true">
+<linearGradient id="surface" x2=".3" y2="1"><stop stop-color="#fafbfc"/><stop offset="1" stop-color="#dee2e9"/></linearGradient>
+<linearGradient id="touch" x2="0" y2="1"><stop stop-color="#76bffa"/><stop offset="1" stop-color="#2677de"/></linearGradient>
+<rect x="1" y="3" width="104" height="66" rx="10" fill="#aab2bd"/>
+<rect x="1" y="1" width="104" height="66" rx="10" fill="url(#surface)" stroke="#cbcfd6"/>
+<g fill="url(#touch)" stroke="#559cee28" stroke-width="3"><circle cx="29" cy="40" r="6"/><circle cx="45" cy="32" r="6"/><circle cx="61" cy="30" r="6"/><circle cx="77" cy="36" r="6"/></g>
+</svg>
+</div>
+</section>
+
+<section id="rectangle">
+<h2>Rectangle</h2>
+<div>
+<h3>Trackpad actions</h3>
+<p>With Rectangle running, swipe to fit a window into a third, two-thirds or a single cell in a grid up to 4 × 4. Resize a window, move it to a specific display or cycle through stacked windows.</p>
+<p>Rectangle uses your existing settings for gaps, cycling and ignored apps. You can restore a window to its previous size and position.</p>
+<h3>Taskbar spacing</h3>
+<p>Match Rectangle’s bottom gap to the taskbar so snapped windows leave room for it.</p>
+<h3>Layout Helper</h3>
+<p>Turn on Layout Helper in Rectangle to choose a second window after snapping the first with a swipe.</p>
+</div>
+</section>
+
+<section id="running-apps">
+<h2>Running Apps</h2>
+<div>
+<p>See which apps are still running after you close their last window. Quit them together and choose which ones to keep open.</p>
+<p>Show the number of running apps on the taskbar.</p>
+</div>
+</section>
+
+<section id="clipboard">
+<h2>Clipboard</h2>
+<div>
+<p>Search your clipboard history for text, links, images and files. Copy an item again or paste it directly into the active app.</p>
+<p>Save favorites, pause capture or exclude individual apps. Choose how long to keep your history and how much space it can use.</p>
+<p>Clipboard history is off by default. When enabled, it’s encrypted on your Mac.</p>
+</div>
+</section>
+
+<section id="stickies">
+<h2>Stickies</h2>
+<div>
+<p>Create and edit notes in Markdown from the taskbar. Pin a note in a floating window to keep it in view while you work.</p>
+<p>Import and export notes.</p>
+</div>
+</section>
+
+<section id="displays">
+<h2>Displays and Spaces</h2>
+<div>
+<p>Use a taskbar on each display. Show windows from the current desktop or across all desktops.</p>
+</div>
+</section>
+
+<section id="appearance">
+<h2>Appearance</h2>
+<div>
+<p>Choose a floating or continuous taskbar, align it to the left or center and adjust its size and spacing. Set it to hide automatically when not in use.</p>
+<p>Use Light or Dark mode, or follow your Mac’s appearance. Turn on Liquid Glass on macOS 26 or later.</p>
+</div>
+</section>
+
+<section id="keyboard-shortcuts">
+<h2>Keyboard Shortcuts</h2>
+<div class="keys">
+<p>Double-tap the right <kbd aria-label="Command">⌘</kbd> key to open App Panel.</p>
+<p>Press <kbd aria-label="Command">⌘</kbd> <kbd>Tab</kbd> to open Window Switcher.</p>
+<p>Change either shortcut, assign shortcuts to Running Apps, Clipboard and Stickies, or choose a modifier key to access taskbar items 1 through 9.</p>
+</div>
+</section>
+
+<section id="privacy">
+<h2>Privacy</h2>
+<div>
+<p>No account required. No tracking, analytics or ads.</p>
+<p>Window previews stay in memory. Your notes and clipboard history stay on your Mac.</p>
+</div>
+</section>
+
+<section id="languages">
+<h2>Languages</h2>
+<div>
+<p>Arabic, Chinese (Simplified and Traditional), English, French, German, Hindi, Japanese, Korean, Portuguese (Brazil), Russian and Spanish.</p>
+</div>
+</section>
+
+<section id="requirements">
+<h2>System Requirements</h2>
+<div>
+<p>Mac with Apple silicon running macOS 14 or later.</p>
+<p>On macOS 14, trackpad window gestures require Rectangle.</p>
+<p>Allow window control to manage windows and Screen Recording to see previews.</p>
+</div>
+</section>
+
+<section id="availability">
+<h2>Availability</h2>
+<div><p>ProperMultitask is free and open source under the GNU General Public License v3.0.</p></div>
+</section>
+</main>
+<footer>
+<a href="../">Overview</a>
+<a href="../privacy/">Privacy Policy</a>
+<a href="../security/">Security</a>
+</footer>
+</body>
+</html>
