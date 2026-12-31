@@ -67,11 +67,15 @@ def thumbnail(match):
     return f'{attribute}="{inline(ASSETS / "thumbnails" / (key + ".webp"))}"'
 
 
-def homepage(logo):
+def homepage(logo, app_dir):
     html = (SRC / "page.html").read_text()
     for ext in ("css", "html", "js"):
         html = html.replace("FEATURES_" + ext.upper(), (SRC / f"features.{ext}").read_text())
         html = html.replace("BROWSE_" + ext, (SRC / "panel" / f"panel.{ext}").read_text())
+    repo = None if app_dir else json.loads(subprocess.check_output(["gh", "api", f"repos/{APP}"]))
+    stars = f"{repo['stargazers_count']:,}" if repo else ""
+    html = html.replace("APP_REPO", APP).replace("STAR_COUNT", stars)
+    html = html.replace("PUBLIC_REPO", json.dumps(repo is not None and not repo["private"]))
     html = re.sub(r'data-art="(\w+)"', thumbnail, html)
     html = html.replace("LOGO", logo).replace("DATA", demo_assets())
     (OUT / "index.html").write_text(html)
@@ -116,6 +120,7 @@ def policies(logo, app_dir):
 if __name__ == "__main__":
     (OUT / "images").mkdir(parents=True, exist_ok=True)
     logo = inline(MEDIA / "logo.webp")
-    policies(logo, Path(sys.argv[1]) if len(sys.argv) > 1 else None)
-    homepage(logo)
+    app_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+    policies(logo, app_dir)
+    homepage(logo, app_dir)
     all_features(logo)

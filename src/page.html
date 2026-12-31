@@ -94,7 +94,10 @@ FEATURES_CSS</style>
 </div>
 </nav></header>
 <main>
-<section id="sky"><h1>Your Mac. <span>Finally multitasking.</span></h1><div class="actions"><button class="download">Download for Mac</button><button id="tour">See it in action<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></button></div>
+<section id="sky"><h1>Your Mac. <span>Finally multitasking.</span></h1><div class="actions">
+<button class="download">Download for Mac</button>
+<a id="star" href="https://github.com/APP_REPO" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.9 3.1a1.2 1.2 0 0 1 2.2 0l2.45 5 5.5.8a1.2 1.2 0 0 1 .66 2.05l-3.98 3.88.94 5.47a1.2 1.2 0 0 1-1.74 1.27L12 18.98l-4.93 2.59a1.2 1.2 0 0 1-1.74-1.27l.94-5.47-3.98-3.88a1.2 1.2 0 0 1 .66-2.05l5.5-.8z"/></svg><span><span class="starInvite">Star on </span>GitHub</span><span id="stars">STAR_COUNT</span></a>
+<button id="tour">See it in action<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></button></div>
 <div id="poster"><div id="heroBar"><img alt="ProperMultitask showing the Apps button and open windows"><img id="previewHighlight" alt=""></div><div class="heroPreview"><img id="heroPreview" width="737" height="200" alt="Three windows open in Preview"></div><button id="firstApps" aria-label="Open Apps"></button></div>
 </section><section id="launch">
 <div class="stage" id="page"><div id="desktop"><div id="surround"></div><div id="world">
@@ -544,6 +547,14 @@ addEventListener('scroll',onScroll,{passive:true})
 addEventListener('resize',resize);reduce.onchange=resize
 const dialog=$('dialog')
 function modal(h,p){$('dialog h2').textContent=h;$('dialog p').textContent=p;dialog.showModal()}
+if(PUBLIC_REPO){
+ fetch('https://api.github.com/repos/APP_REPO',{referrerPolicy:'no-referrer',credentials:'omit'})
+  .then(r=>r.ok?r.json():null)
+  .then(repo=>{if(repo)el.stars.textContent=repo.stargazers_count.toLocaleString('en-US')})
+  .catch(()=>{}) // Keep the build-time count if GitHub is unavailable.
+}else{
+ el.star.onclick=event=>{event.preventDefault();el.source.click()}
+}
 el.source.onclick=()=>modal('Open source','The GitHub repository will be linked here when it becomes public.')
 document.querySelectorAll('.download').forEach(n=>n.onclick=()=>modal('ProperMultitask for Mac','The installer will be available here at launch.'))
 $('dialog button').onclick=()=>dialog.close()
