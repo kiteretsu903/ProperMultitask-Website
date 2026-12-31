@@ -33,7 +33,7 @@ RELEASES = {"1.0.1": date(2026, 12, 31)}
 
 
 def route(language, page):
-    return f"/{language}{page}" if language else page
+    return page if language == "en" else f"/{language}{page}"
 
 
 FAVICON_LINKS = """<link rel="icon" href="/favicon.ico" sizes="any">
@@ -53,18 +53,18 @@ WEBSITE_SCHEMA = (
 
 
 def metadata(language, page, title, description, translate):
-    path = route(language or "en", page)
-    alternates = "\n".join(
-        f'<link rel="alternate" hreflang="{lang or "x-default"}" href="{SITE}{route(lang, page)}">'
-        for lang in (*LANGUAGES, "")
-    )
+    path = route(language, page)
+    alternates = "\n".join([
+        *(f'<link rel="alternate" hreflang="{lang}" href="{SITE}{route(lang, page)}">' for lang in LANGUAGES),
+        f'<link rel="alternate" hreflang="x-default" href="{SITE}{route("en", page)}">',
+    ])
     detect = ""
-    if not language:
+    if language == "en":
         script = (SRC / "detect.js").read_text().replace("LANGUAGES", json.dumps(list(LANGUAGES)))
         script = script.replace("PAGE_PATH", json.dumps(page))
         detect = f"<script>{script}</script>"
-    schema = f"\n{WEBSITE_SCHEMA}" if not language and page == "/" else ""
-    share = route(language if language != "en" else "", "/share.jpg")
+    schema = f"\n{WEBSITE_SCHEMA}" if language == "en" and page == "/" else ""
+    share = route(language, "/share.jpg")
     image_alt = escape(translate("ProperMultitask showing three window previews above the Mac taskbar."))
     title = escape(title)
     description = escape(description)
@@ -294,7 +294,7 @@ def changelog(notes, translate):
 def language_picker(language, page):
     options = []
     for code, name in LANGUAGES.items():
-        selected = " selected" if code == (language or "en") else ""
+        selected = " selected" if code == language else ""
         direction = "rtl" if code == "ar" else "ltr"
         options.append(f'<option value="{route(code, page)}" lang="{code}" dir="{direction}"{selected}>{name}</option>')
     return (SRC / "language.html").read_text().replace("OPTIONS", "".join(options))
@@ -302,7 +302,7 @@ def language_picker(language, page):
 
 def build(language, home, features, policies, notes, logo, data):
     urls = []
-    catalog = json.loads((Path("locales") / f"{language}.json").read_text()) if language and language != "en" else None
+    catalog = json.loads((Path("locales") / f"{language}.json").read_text()) if language != "en" else None
     used = set()
 
     def translate(key):
@@ -317,7 +317,7 @@ def build(language, home, features, policies, notes, logo, data):
                 raise ValueError(f"{language}: expected {token} in {key}")
         return value
 
-    lang = language or "en"
+    lang = language
     direction = "rtl" if lang == "ar" else "ltr"
 
     def localize_html(template):
@@ -341,8 +341,7 @@ def build(language, home, features, policies, notes, logo, data):
         dest = OUT / route(language, page).strip("/")
         dest.mkdir(parents=True, exist_ok=True)
         (dest / "index.html").write_text(html)
-        if language:
-            urls.append(SITE + route(language, page))
+        urls.append(SITE + route(language, page))
 
     write("/", home, translate("ProperMultitask: Open-Source Mac Taskbar & Window Manager"),
           "Preview and switch between windows, launch apps and manage your Mac with trackpad gestures. ProperMultitask is free and open source.")
@@ -357,7 +356,8 @@ def build(language, home, features, policies, notes, logo, data):
         page_html, title = policy(name, policies[name], translate)
         write(f"/{name}/", page_html, title, description)
     error = localize_html((SRC / "404.html").read_text())
-    (OUT / language / "404.html").write_text(error.replace("HOME_URL", route(language, "/")))
+    error_dest = (OUT / "404.html") if language == "en" else (OUT / language / "404.html")
+    error_dest.write_text(error.replace("HOME_URL", route(language, "/")))
     if catalog and catalog.keys() - used:
         raise ValueError(f"Obsolete {language} translations: {catalog.keys() - used}")
     return urls
@@ -378,14 +378,13 @@ if __name__ == "__main__":
         release = json.loads(subprocess.check_output(["gh", "api", f"repos/{APP}/releases/latest"]))
     home, base = homepage(repo, release), demo_assets()
     urls = []
-    for language in ("", *LANGUAGES):
-        data = base if language in ("", "en") else localized_demo(language, base)
-        lang = language or "en"
-        common = appearance_assets(lang, data)
-        localized_home = home.replace("DEMO_LANG", lang)
+    for language in LANGUAGES:
+        data = base if language == "en" else localized_demo(language, base)
+        common = appearance_assets(language, data)
+        localized_home = home.replace("DEMO_LANG", language)
         for i, title in enumerate(data["titles"]):
             localized_home = localized_home.replace(f"ART_TITLE_{i}", escape(title))
-        urls.extend(build(language, localized_home, all_features(data, lang), policies, notes, logo,
+        urls.extend(build(language, localized_home, all_features(data, language), policies, notes, logo,
                           json.dumps(common, separators=(",", ":")).replace("<", r"\u003c")))
 
     entries = "".join(f"  <url><loc>{escape(url)}</loc></url>\n" for url in urls)
@@ -393,3 +392,4 @@ if __name__ == "__main__":
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + entries + "</urlset>\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+    (OUT / "_redirects").write_text("/en / 301\n/en/ / 301\n/en/* /:splat 301\n")

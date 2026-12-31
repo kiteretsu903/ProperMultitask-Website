@@ -469,8 +469,8 @@ const cornerObserver=new ResizeObserver(entries=>{
  }
 })
 function watchCorners(){
- for(const n of document.querySelectorAll('header,#poster,#studio,.gestureStage,#pad,dialog,.windowFace,#appArt i,img[data-radius],#picker button,#switcher button,#firstApps,#hot,#gallery button')){
-  if(n.matches('header,#pad,.windowFace,button')){
+ for(const n of document.querySelectorAll('#pad,dialog,.windowFace,#appArt i,img[data-radius],#picker button,#switcher button,#firstApps,#hot,#gallery button')){
+  if(n.matches('#pad,.windowFace,button')){
    n.insertAdjacentHTML('afterbegin','<svg class="edge" aria-hidden="true"><path/></svg>')
   }
   if(n.localName==='img'&&!n.complete)n.addEventListener('load',()=>cornerObserver.observe(n,{box:'border-box'}),{once:true})

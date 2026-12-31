@@ -15,7 +15,7 @@ Open [localhost:8000](http://localhost:8000). The build reads PRIVACY.md, SECURI
 
 ## Languages
 
-The build generates five pages in 12 languages. Unprefixed URLs use the first supported language in the browser’s preferences, with English as the default. Explicit URLs like `/en/` and `/zh-Hant/features/` always keep their language. Use the globe in Explore or the footer to switch languages on the current page.
+The build generates five pages in 12 languages. English lives at the unprefixed root (`/`, `/features/`, …) and runs `detect.js` to redirect first-time visitors based on browser preferences while honoring explicit choices made in the language picker. Other languages use explicit prefixes like `/zh-Hant/features/` and never auto-redirect. Legacy `/en/*` paths 301-redirect to the root routes via `_redirects`. Use the globe in Explore or the footer to switch languages on the current page.
 
 Mark English copy with `{{…}}` in HTML or `localize("…")` in JavaScript, then add the English key and its translation to each file in `locales/`. Policy keys follow the app’s Markdown, with `{link}` standing in for link destinations. Missing or obsolete translations fail the build.
 

@@ -1,4 +1,4 @@
 <label class="language">
 <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.5" ry="8"/><path d="M2 10h16"/></svg>
-<select aria-label="{{Language}}" onchange="location.assign(this.value+location.search+location.hash);this.value=this.querySelector('[selected]').value">OPTIONS</select>
+<select aria-label="{{Language}}" onchange="try{localStorage.setItem('lang',this.selectedOptions[0].lang)}catch{}location.assign(this.value+location.search+location.hash);this.value=this.querySelector('[selected]').value">OPTIONS</select>
 </label>
