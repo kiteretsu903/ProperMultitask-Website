@@ -31,6 +31,10 @@ h3{font-size:inherit;letter-spacing:-.016em}
 h3:not(:first-child){margin-top:1.25rem}
 p{color:var(--text);max-width:40rem;text-wrap:pretty}
 p+p,h3+p{margin-top:.25rem}
+#rectangle :is(h3,ul,p){color:var(--muted)}
+#rectangle ul{list-style:none;padding:0;margin:.425rem 0 0}
+#rectangle li+li{margin-top:.425rem}
+#rectangle small{display:block;margin-top:1.5rem;font-size:.8125rem;line-height:1.4;color:var(--muted)}
 .bar{overflow:hidden;margin:1.625rem 0 .25rem}
 .bar svg{display:block;width:100%;height:auto}
 .illustrated{display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem}
@@ -152,15 +156,19 @@ footer a:first-child{margin-right:auto}
 </section>
 
 <section id="rectangle">
-<h2>Rectangle</h2>
+<h2>Compatibility with Rectangle</h2>
 <div>
-<h3>Trackpad actions</h3>
-<p>With Rectangle running, swipe to fit a window into a third, two-thirds or a single cell in a grid up to 4 × 4. Resize a window, move it to a specific display or cycle through stacked windows.</p>
-<p>Rectangle uses your existing settings for gaps, cycling and ignored apps. You can restore a window to its previous size and position.</p>
-<h3>Taskbar spacing</h3>
-<p>Match Rectangle’s bottom gap to the taskbar so snapped windows leave room for it.</p>
-<h3>Layout Helper</h3>
-<p>Turn on Layout Helper in Rectangle to choose a second window after snapping the first with a swipe.</p>
+<h3>Trackpad gestures</h3>
+<ul role="list">
+<li>Snap to thirds, two-thirds or grids up to 4 × 4</li>
+<li>Resize windows or move them between displays</li>
+<li>Cycle through stacked windows</li>
+<li>Pair windows with Layout Helper</li>
+</ul>
+<h3>Rectangle settings</h3>
+<p>Keep your gaps, cycling settings, ignored apps and restore history.</p>
+<p>Adjust the bottom gap to fit the taskbar.</p>
+<small>ProperMultitask is not affiliated with Rectangle.</small>
 </div>
 </section>
 
