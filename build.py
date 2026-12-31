@@ -1,7 +1,9 @@
 """Build the static site into dist/. Run from the website repository root."""
 
 import base64
+from html import escape
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -14,6 +16,26 @@ MEDIA = ASSETS / "media"
 MOTION = ASSETS / "motion"
 OUT = Path("dist")
 APP = "kiteretsu903/ProperMultitask-for-Mac"
+SITE = "https://proper-multitask.com"
+SHARE_ORIGIN = escape(os.environ.get("SHARE_ORIGIN", SITE).rstrip("/"))
+
+
+def metadata(path, title, description):
+    title = escape(title)
+    description = escape(description)
+    return f"""<title>{title}</title>
+<meta name="description" content="{description}">
+<link rel="canonical" href="{SITE}{path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ProperMultitask">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{SHARE_ORIGIN}{path}">
+<meta property="og:image" content="{SHARE_ORIGIN}/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ProperMultitask showing three window previews above the Mac taskbar.">
+<meta name="twitter:card" content="summary_large_image">"""
 
 
 def inline(path):
@@ -69,6 +91,10 @@ def thumbnail(match):
 
 def homepage(logo, app_dir):
     html = (SRC / "page.html").read_text()
+    html = html.replace("PAGE_METADATA", metadata(
+        "/", "ProperMultitask for Mac — Taskbar, Window Previews and App Launcher",
+        "Preview and switch between windows, launch apps and manage your Mac with trackpad gestures. ProperMultitask is free and open source.",
+    ))
     for ext in ("css", "html", "js"):
         html = html.replace("FEATURES_" + ext.upper(), (SRC / f"features.{ext}").read_text())
         html = html.replace("BROWSE_" + ext, (SRC / "panel" / f"panel.{ext}").read_text())
@@ -83,6 +109,10 @@ def homepage(logo, app_dir):
 
 def all_features(logo):
     html = (SRC / "all-features.html").read_text().replace("LOGO", logo)
+    html = html.replace("PAGE_METADATA", metadata(
+        "/features/", "All Features — ProperMultitask for Mac",
+        "Explore ProperMultitask’s Mac taskbar, window previews, Launchpad alternative, trackpad gestures and clipboard history. Check macOS and Rectangle compatibility.",
+    ))
     # Clip the native taskbar capture to the same buttons as the homepage.
     buttons = "".join(
         f'<rect x="{x}" y="{27-h}" width="{w}" height="{h}" rx="8"/>'
@@ -97,7 +127,10 @@ def all_features(logo):
 
 def policies(logo, app_dir):
     template = (SRC / "policy.html").read_text().replace("LOGO", logo)
-    for name in ("privacy", "security"):
+    for name, description in (
+        ("privacy", "How ProperMultitask handles window previews, clipboard history, notes and update checks on your Mac."),
+        ("security", "How to report a security issue privately and how ProperMultitask protects your data and verifies updates."),
+    ):
         filename = name.upper() + ".md"
         if app_dir:
             markdown = (app_dir / filename).read_text()
@@ -110,7 +143,8 @@ def policies(logo, app_dir):
             "pandoc", "-f", "gfm", "-t", "html5", "--wrap=none", "--email-obfuscation=none",
         ], input=markdown, text=True)
         body = body.replace('href="PRIVACY.md"', 'href="../privacy/index.html"')
-        html = template.replace("TITLE", markdown.splitlines()[0].removeprefix("# "))
+        title = markdown.splitlines()[0].removeprefix("# ")
+        html = template.replace("PAGE_METADATA", metadata(f"/{name}/", f"{title} | ProperMultitask", description))
         html = html.replace("CURRENT_" + name, 'aria-current="page"')
         dest = OUT / name
         dest.mkdir(exist_ok=True)
@@ -119,6 +153,7 @@ def policies(logo, app_dir):
 
 if __name__ == "__main__":
     (OUT / "images").mkdir(parents=True, exist_ok=True)
+    external(ASSETS / "social" / "share.jpg")
     logo = inline(MEDIA / "logo.webp")
     app_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     policies(logo, app_dir)

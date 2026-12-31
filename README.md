@@ -18,7 +18,14 @@ Open [localhost:8000](http://localhost:8000). The build reads PRIVACY.md and SEC
 Use `dev` for website changes. From the website root, after signing in with `npx wrangler@4 login`, run
 
 ```sh
-python3 build.py && npx wrangler@4 pages deploy dist --project-name propermultitask-preview --branch dev
+SHARE_ORIGIN=https://dev.propermultitask-preview.pages.dev python3 build.py
+npx wrangler@4 pages deploy dist --project-name propermultitask-preview --branch dev
 ```
 
 The [dev preview](https://dev.propermultitask-preview.pages.dev) uses Cloudflare Pages Direct Upload. Anyone with the link can view it. Pushing to GitHub does not deploy. The production branch is reserved for `main` and has no automatic deployment.
+
+## Link previews
+
+The preview build points Open Graph links and images at the dev site. Canonical URLs always use proper-multitask.com. For production, run `python3 build.py` without `SHARE_ORIGIN`.
+
+[Website card](assets/social/share.jpg) (1200 × 630) ships with the site. [GitHub card](assets/social/github-social.jpg) (1280 × 640) is for the app repository’s Social preview setting.
