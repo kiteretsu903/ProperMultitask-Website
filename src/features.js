@@ -46,7 +46,7 @@ function loadArt(){
   [workspace,()=>{
    sharpenBackground('paper')
    sharpen('photos',display.firstElementChild)
-   wins.forEach((node,i)=>sharpen('lake'+i,node.querySelector('img')))
+   wins.forEach((node,i)=>sharpen('artwork'+i,node.querySelector('img')))
    selections.forEach((node,i)=>sharpen('selection'+i,node))
   }],
   [gestures,()=>sharpenBackground('teal')],
@@ -119,7 +119,7 @@ function reveal(n){
  if(!reduce.matches)n.animate([{opacity:.2,transform:'translateY(9px) scale(.985)'},{opacity:1,transform:'none'}],{duration:315,easing:'cubic-bezier(.18,.76,.24,1)'})
 }
 const tabs=[...document.querySelectorAll('.tabs button')]
-const photo=i=>assets['lake'+i]
+const photo=i=>assets['artwork'+i]
 // Miniatures use the same 106 × 68 artboard, with room for their silhouettes.
 function miniature(name,body){
  el[name+'Art'].innerHTML='<svg viewBox="0 0 106 68" aria-hidden="true">'+body+'</svg>'
@@ -134,7 +134,7 @@ function glyph(i,x,y,size){
  return `<image href="${assets.icons[i]}" x="${x}" y="${y}" width="${size}" height="${size}"/>`
 }
 function picture(i,x,y,w,h){
- return `<clipPath id="lakeCut${i}"><path d="${outline(x,y,w,h,continuous(w,h,5))}"/></clipPath><g clip-path="url(#lakeCut${i})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f8f9fb"/><image href="${photo(i)}" x="${x}" y="${y+7}" width="${w}" height="${h-7}" preserveAspectRatio="xMidYMid slice"/>${['#ff635b','#ffbd43','#32cc4f'].map((c,j)=>`<circle cx="${x+5+j*4}" cy="${y+3.5}" r="1.25" fill="${c}"/>`).join('')}</g>`
+ return `<clipPath id="artworkCut${i}"><path d="${outline(x,y,w,h,continuous(w,h,5))}"/></clipPath><g clip-path="url(#artworkCut${i})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f8f9fb"/><image href="${photo(i)}" x="${x}" y="${y+7}" width="${w}" height="${h-7}" preserveAspectRatio="xMidYMid slice"/>${['#ff635b','#ffbd43','#32cc4f'].map((c,j)=>`<circle cx="${x+5+j*4}" cy="${y+3.5}" r="1.25" fill="${c}"/>`).join('')}</g>`
 }
 miniature('win',picture(1,5,3,68,46)+picture(2,33,18,68,46)+'<g class="lift">'+picture(0,16,10,74,50)+'</g>')
 miniature('pad',tint('metal','#d8dce4','#8b929d')+tint('touch','#ffffff','#dce2ea')+tint('contact','#78cafa','#2677de')+

@@ -89,7 +89,7 @@ def demo_assets():
             width: external(MEDIA / f"{name}-{width}.avif")
             for width in (1440, 2880, 4608) if width != 4608 or name != "dusk"
         }
-    for image in sorted([*MEDIA.glob("*.webp"), *MEDIA.glob("lake?.avif")]):
+    for image in sorted([*MEDIA.glob("*.webp"), *MEDIA.glob("artwork?.avif")]):
         if image.stem.endswith("-preview") or image.stem == "logo":
             continue
         preview = image.with_stem(image.stem + "-preview")
@@ -110,7 +110,7 @@ def demo_assets():
     data["metrics"] = [motion(f"ink0{i}") for i in range(3)]
     data["skinMetrics"] = data["metrics"]
     data["finder"] = "Finder"
-    data["titles"] = ["Lago di Braies", "Alpine Lake", "Moraine Lake"]
+    data["titles"] = ["Porcelain", "Apricot", "Lagoon"]
     return data
 
 
@@ -281,4 +281,7 @@ if __name__ == "__main__":
     home, base = homepage(repo, release), demo_assets()
     for language in ("", *LANGUAGES):
         data = base if language in ("", "en") else localized_demo(language, base)
-        build(language, home, all_features(data), policies, logo, json.dumps(data, separators=(",", ":")).replace("<", r"\u003c"))
+        localized_home = home
+        for i, title in enumerate(data["titles"]):
+            localized_home = localized_home.replace(f"ART_TITLE_{i}", escape(title))
+        build(language, localized_home, all_features(data), policies, logo, json.dumps(data, separators=(",", ":")).replace("<", r"\u003c"))
