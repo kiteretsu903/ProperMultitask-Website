@@ -416,7 +416,7 @@ function draw(y){
 }
 // One stop per visit. Finish the current gesture before accepting a new one.
 let landing=false,settleScroll=null,visited=false,travelInput=false
-let lastWheel=0,tailDelta=0,momentum=false,unlockTimer
+let lastWheel=0,tailDelta=0,slowing=false,momentum=false,unlockTimer
 const hint=el.keep,story=$('main')
 // Limit the actual scroll range so the compositor cannot expose the next chapter.
 function boundLaunch(){
@@ -455,7 +455,7 @@ function storyWheel(e){
  // browsers don't label momentum, so recognize a fresh start or renewed push.
  const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?H:1)
  const restart=dy<=2&&tailDelta>=8
- const push=dy>tailDelta+1||dy===tailDelta&&dy>=40
+ const push=slowing&&dy>tailDelta+1||dy===tailDelta&&dy>=40
  const resume=landing&&e.deltaY>Math.abs(e.deltaX)&&!e.momentum&&
   (momentum||!settleScroll&&(restart||push))
  if(resume)releaseLanding()
@@ -472,8 +472,9 @@ function storyWheel(e){
  if(e.deltaY<0){releaseLanding();return}
  if(!e.deltaY||Math.abs(e.deltaX)>e.deltaY)return
  lastWheel=performance.now()
- // Compare against the low point so gradual acceleration also breaks away.
- tailDelta=landing&&!settleScroll?Math.min(tailDelta,dy):dy
+ // The first flick may still be accelerating when it reaches the stop.
+ if(landing&&dy<tailDelta)slowing=true
+ tailDelta=slowing?Math.min(tailDelta,dy):dy
  momentum=e.momentum
  if(landing){
   if(e.cancelable)e.preventDefault()
