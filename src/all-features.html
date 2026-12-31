@@ -8,6 +8,12 @@ PAGE_METADATA
 <style>
 DETAILS_CSS
 .bar{overflow:hidden;margin:0 0 1.5rem}
+.bar .night{display:none}
+:where(html[data-theme=dark]){
+ .bar .day{display:none}
+ .bar .night{display:block}
+ .illustrated .folder{background:linear-gradient(135deg,#455464,#273344)}
+}
 .bar svg{display:block;width:100%;height:auto}
 .illustrated{display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem}
 .folder,.bar{direction:ltr}
@@ -38,7 +44,9 @@ LOCALE_CSS
 <a class="brand" href="../"><img alt="" src="LOGO">ProperMultitask</a>
 <a href="../">{{Overview}}</a>
 <span aria-current="page">{{All Features}}</span>
+THEME_BUTTON
 </nav>
+<script>setupTheme()</script>
 <main>
 <h1>{{All Features}}</h1>
 
@@ -47,7 +55,8 @@ LOCALE_CSS
 <div>
 <div class="bar" aria-hidden="true"><svg viewBox="BAR_LEFT 0 BAR_WIDTH 28">
 <clipPath id="buttons">BAR_BUTTONS</clipPath>
-<image width="1440" height="28" href="PANEL_BAR" clip-path="url(#buttons)"/>
+<image class="night" width="1440" height="28" href="NIGHT_BAR" clip-path="url(#buttons)"/>
+<image class="day" width="1440" height="28" href="PANEL_BAR" clip-path="url(#buttons)"/>
 </svg></div>
 <ul role="list">
 <li>{{Window titles and optional app grouping}}</li>

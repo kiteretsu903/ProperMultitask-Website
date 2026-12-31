@@ -7,3 +7,13 @@ html:is(:lang(zh),:lang(ja),:lang(ko)) :is(h1,h2){letter-spacing:normal;line-hei
 html:lang(ko) :is(h1,h2){word-break:keep-all}
 h1,h2,h3{overflow-wrap:anywhere}
 .language select option{color:CanvasText;background:Canvas}
+#theme{display:grid;place-items:center;border:0;padding:0;width:40px;height:40px;cursor:pointer;color:inherit;background:none;border-radius:50%}
+#theme svg{opacity:.8}
+#theme:hover svg{opacity:1}
+#theme:focus-visible{outline:2px solid #167cdd;outline-offset:-3px}
+[data-theme=dark] #theme .moon,[data-theme=light] #theme .sun{display:none}
+nav:has(>a.brand) #theme{margin-inline:-15px -10px}
+@media(max-width:42rem){
+ nav:has(>a.brand) #theme{margin-inline:-8px}
+ nav:has(>a.brand) [aria-current]{display:none}
+}

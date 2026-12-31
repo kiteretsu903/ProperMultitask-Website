@@ -11,7 +11,7 @@ function action(parent,label,run,cls=''){
 // Keep the same composition on screen while the larger resource is in flight.
 const backdrops={blue:[poster,surround],paper:[el.studio],teal:[$('.gestureStage')],sunset:[el.sunset],dusk:[running],earth:[el.barDemo]}
 for(const [key,nodes] of Object.entries(backdrops)){
- for(const node of nodes)node.style.setProperty('--'+key,url(key))
+ if(key!=='blue')for(const node of nodes)node.style.setProperty('--'+key,url(key))
 }
 function upgrade(src,show){
  const image=new Image()
@@ -28,22 +28,45 @@ function sharpenBackground(key){
   if(width<=requested)return
   requested=width
   upgrade(options[width],src=>{
-   if(width===requested)for(const node of nodes)node.style.setProperty('--'+key,'url('+src+')')
+   if(width===requested&&options===assets.walls[key])for(const node of nodes)node.style.setProperty('--'+key,'url('+src+')')
   })
  })
  for(const node of nodes)observer.observe(node)
+ return observer
 }
 function sharpen(key,node){
  upgrade(assets.full[key],src=>{
+  if(src!==assets.full[key])return
   if(node.getAttribute('src')===assets[key])node.src=src
   assets[key]=src
  })
 }
-function loadArt(){
- sharpenBackground('blue')
+// Remove the captured light wallpaper between the preview and the buttons.
+const previewOutline=outline(284,90.5,872,230,concentric(20,12))
+display.style.setProperty('--preview-cut','path("'+previewOutline+barOutline(328)+'")')
+let blueObserver
+function paintCaptures(){
+ for(const node of backdrops.blue)node.style.setProperty('--blue',url('blue'))
+ blueObserver?.disconnect()
+ blueObserver=sharpenBackground('blue')
+ el.heroBar.firstElementChild.src=still.src=assets.panelBar
+ el.previewHighlight.src=assets.closed
+ el.heroPreview.src=assets.heroPreview
+ el.appArt.style.setProperty('--glass',url('material'))
+ el.panelFace.style.backgroundImage=url('material')
+ el.browseHeader.style.backgroundImage=url('toolbar')
+ homeArt.src=assets.opened
+ paintPanel()
+ display.firstElementChild.src=assets.photos
+ selections.forEach((node,i)=>node.src=assets['selection'+i])
+ clip.firstElementChild.src=assets.clipboard
+ notes.firstElementChild.src=assets.notes
+ note.firstElementChild.src=assets.floating
  // Home has an inline preview, but the next page needs its image to slide in.
  warm('second').catch(error=>console.error('Image decode failed',assets.art.second,error))
   .then(()=>sharpen('opened',homeArt))
+}
+function loadArt(){
  function near(node,show,margin=.95){
   const observer=new IntersectionObserver(entries=>{
    if(!entries.some(entry=>entry.isIntersecting))return
@@ -74,7 +97,6 @@ function art(node,src){
  const image=part(node,'img')
  image.alt='';image.src=src
 }
-el.appArt.style.setProperty('--glass',url('material'))
 for(let i=0;i<12;i++)art($('#appArt i'),assets.icons[i])
 const targets=[sky,launch,workspace,gestures,life,stickies,running,custom,el.privacyInfo]
 const navButtons=[...chapList.querySelectorAll('[data-to]')]
@@ -110,7 +132,7 @@ for(const button of header.querySelectorAll('[data-to]'))button.onclick=()=>{
  if(target!==sky)visited=true
  releaseLanding()
  if(!chapList.inert)menu(false)
- if(target===launch){if(scrollY>workStart)scrollTo(0,workStart-H);else tour.click();return}
+ if(target===launch){if(scrollY>workStart)scrollTo(0,launchStop);else tour.click();return}
  if(target===sky){scrollTo(0,0);return}
  const r=target.getBoundingClientRect()
  const destination=scrollY+r.top-Math.max(0,(H-r.height)*.5)
@@ -160,10 +182,9 @@ miniature('run',tint('smoke','#a09186','#49404a')+slab(7,3,92,62,9,'url(#smoke)'
 miniature('custom',tint('dayBar','#e5f7ff','#8abdf6')+tint('nightBar','#4f6c94','#192c50')+
  [6,36].map((y,row)=>slab(4,y,98,26,7,row?'url(#nightBar)':'url(#dayBar)')+
  [0,1,6].map((id,i)=>slab(7+i*31,y+3,29,20,5,i===row?'#1a91f6b0':'#ffffff36','#ffffff62')+glyph(id,8+i*31,y+5,16)+lines(25+i*31,y+12,[8],row||i===row?'#ffffffcd':'#385577a0')).join('')).join(''))
-display.querySelector('img').src=assets.photos
 const selections=[0,1,2].map(i=>{
  const img=part(switcher,'img')
- img.alt='';img.src=assets['selection'+i]
+ img.alt=''
  cut(img,outline(0,0,770,252,concentric(20,28)))
  return img
 })
@@ -234,9 +255,6 @@ const gestureObserver=new IntersectionObserver(entries=>{
 },{threshold:.62})
 gestureObserver.observe(stage)
 el.mail.src=assets.notesB
-clip.firstElementChild.src=assets.clipboard
-notes.firstElementChild.src=assets.notes
-note.firstElementChild.src=assets.floating
 let dragStart,noteX=0,noteY=0,noteScale
 note.onpointerdown=e=>{
  if(e.button!==0)return
@@ -258,7 +276,7 @@ apps.src=assets.run9
 // Keep the same native layers on one canvas, including the first and last frames.
 function setupTaskbar(){
 const sizes=assets.metrics.map(row=>row[0][2])
-const choices=[0,0,0,0], values=[0,0,sizes[0],0]
+const choices=[Number(root.dataset.theme==='dark'),0,0,0], values=[choices[0],0,sizes[0],0]
 const options=[[localize("Light"),localize("Dark")],[localize("Floating"),localize("Continuous")],['S','M','L'],[localize("Center"),localize("Left")]]
 const duration=[240,435,295,330]
 const canvas=barArt, ctx=canvas.getContext('2d')
@@ -293,7 +311,7 @@ const groups=options.map((items,i)=>{
  const group=part(appearance,'div')
  const buttons=items.map((label,k)=>{
   const b=action(group,label,()=>select(i,k))
-  b.setAttribute('aria-pressed',k===0)
+  b.setAttribute('aria-pressed',k===choices[i])
   part(b,'span').textContent=label
   return b
  })
@@ -459,6 +477,14 @@ function watchCorners(){
   else cornerObserver.observe(n,{box:'border-box'})
  }
 }
+paintCaptures()
 watchCorners()
 
 loadArt()
+setupTheme(next=>{
+ useCaptures(next)
+ paintCaptures()
+ sharpen('photos',display.firstElementChild)
+ selections.forEach((node,i)=>sharpen('selection'+i,node))
+ sharpen('clipboard',clip.firstElementChild)
+})

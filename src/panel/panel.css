@@ -47,3 +47,14 @@
 /* Contain history swipes before the first wheel event reaches the panel. */
 html:has(#surface:hover){overscroll-behavior-x:none}
 #sheets,#listScroll{touch-action:pan-y pinch-zoom}
+
+:where(html[data-theme=dark]){
+ #surface{--focus:#72baff}
+ #surface :is(#search,.tile,#folderName,.flying span,.miniatures>span),#rows>*{color:#fafafa}
+ #search::placeholder,#rows b,#letters button{color:#c0c4c9}
+ #letters [aria-current]{color:white;background:#ffffff30}
+ #modes i{background:#ffffff24}
+ #modes button[aria-pressed=false]:hover{background:#ffffff0a}
+ #dots button:after{background:#fff5}
+ #dots button[aria-pressed=true]:after{background:#fffd}
+}

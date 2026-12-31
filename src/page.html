@@ -1,5 +1,14 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" data-art="icon">
 PAGE_METADATA
+<script>
+const captures=tone=>import('/images/DEMO_LANG/'+tone+'.js')
+const initialCaptures=captures(initialTone).catch(error=>{
+ console.warn('Could not load theme',initialTone,error)
+ // A previously saved theme can be unavailable on a new visit.
+ root.dataset.theme=initialTone==='dark'?'light':'dark'
+ return captures(root.dataset.theme)
+})
+</script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#12151b;font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
@@ -65,8 +74,8 @@ BROWSE_css
 @media(max-width:580px){#panelNotice span{display:block}}
 #panelNotice.ready{visibility:visible;opacity:1;transition:opacity .32s ease-out}
 #keep{display:flex;gap:6px;align-items:center;color:#071632;font-size:14px;font-weight:500;letter-spacing:-.01em;opacity:0;transition:opacity .18s ease}
-#keep.ready{opacity:1;transition-duration:.32s}
-#keep.ready svg{animation:hintDown .62s ease-out}
+#keep.ready{opacity:1;transition-duration:.32s;transition-delay:.1s}
+#keep.ready svg{animation:hintDown .62s ease-out .1s}
 @keyframes hintDown{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 @media(max-height:540px){#panelFoot{gap:8px}#keep{font-size:13px}}
 /* Suppress bounce as soon as the temporary bottom exists, before the first scroll event. */
@@ -79,9 +88,10 @@ LOCALE_CSS
 <div id="veil"></div>
 <header>
 <nav aria-label="ProperMultitask">
-<button class="brand" data-to="sky"><img src="LOGO" alt="">ProperMultitask</button>
+<button class="brand" data-to="sky" aria-label="ProperMultitask"><img src="LOGO" alt=""><span>ProperMultitask</span></button>
 <button id="selector" aria-controls="chapList" aria-expanded="false"><span>{{Explore}}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M5 15 15 5"/></svg></button>
 <a id="mini" class="download" href="INSTALLER_URL" inert>{{Download}}</a>
+THEME_BUTTON
 <div id="chapList" inert>
 LANGUAGE_PICKER
 <div id="gallery">
@@ -122,6 +132,7 @@ FEATURES_HTML
 <form method="dialog"><h2 id="creditsTitle">{{Credits}}</h2><button autofocus>{{Done}}</button></form>
 <h3>Unsplash</h3>
 <a href="https://unsplash.com/photos/swirling-light-blue-ribbons-create-an-abstract-design-fZTKBU8OqXk" target="_blank" rel="noopener noreferrer"><img data-art="blue" loading="lazy" alt=""><span>{{Blue ribbons}}</span><span>Pawel Czerwinski</span></a>
+<a href="https://unsplash.com/photos/a-close-up-of-a-black-and-blue-background-93fAkG89jPo" target="_blank" rel="noopener noreferrer"><img data-art="night" loading="lazy" alt=""><span>Waves for Days</span><span>Karsten Winegeart</span></a>
 <a href="https://unsplash.com/photos/an-abstract-image-of-wavy-lines-on-a-light-blue-background-57-LCZnU1SM" target="_blank" rel="noopener noreferrer"><img data-art="paper" loading="lazy" alt=""><span>{{Soft layers}}</span><span>Pawel Czerwinski</span></a>
 <a href="https://unsplash.com/photos/teal-abstract-waves-with-shadows-QiQqHm8aaUM" target="_blank" rel="noopener noreferrer"><img data-art="teal" loading="lazy" alt=""><span>{{Teal waves}}</span><span>Pawel Czerwinski</span></a>
 <a href="https://unsplash.com/photos/background-pattern-XedmBzPukeU" target="_blank" rel="noopener noreferrer"><img data-art="sunset" loading="lazy" alt=""><span>{{Peach waves}}</span><span>Marko Brečić</span></a>
@@ -133,7 +144,14 @@ FEATURES_HTML
 <a href="https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?mission=ISS064&amp;roll=E&amp;frame=2877" target="_blank" rel="noopener noreferrer"><img data-art="earth" loading="lazy" alt=""><span>{{Earth from orbit}}</span><span>ISS064-E-2877</span></a>
 <p>{{Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center.}}</p>
 </dialog>
-<script>
+<script type="module">
+function useCaptures({default:{art,full,walls,...images}}){
+ Object.assign(assets.art,art)
+ Object.assign(assets.full,full)
+ Object.assign(assets.walls,walls)
+ Object.assign(assets,images)
+}
+useCaptures(await initialCaptures)
 const $=s=>document.querySelector(s),el=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const {page,sky,desktop,world,still,hot,shade,surround,intro,answer,tour,workspace,life,closing,poster,firstApps,selector,chapList,mini,launch,running,custom,veil,order}=el
 const header=$('header'),reduce=matchMedia('(prefers-reduced-motion:reduce)')
@@ -197,7 +215,7 @@ function resize(){
  titleHeight=intro.offsetHeight
  lead=launch.offsetTop
  workStart=workspace.offsetTop
- launchStop=Math.round(workStart-1.13*H)
+ launchStop=workStart-H
  intro.style.setProperty('--shift',px(answer.offsetWidth*(document.dir==='rtl'?-.5:.5)))
  B=Math.min(W*.92,H*1.24,1440)
  downloadEdge=sky.querySelector('.download').getBoundingClientRect().bottom+scrollY-60
@@ -212,7 +230,6 @@ function resize(){
 }
 const {panel,surface,grid,search,emptyState}=el
 const {homeArt,light}=el
-homeArt.src=assets.opened
 const ctx=light.getContext('2d')
 ctx.scale(2,2)
 let regions=assets.regions.boxes
@@ -339,6 +356,7 @@ function setPanel(target,instant=false){
  want=target
  hot.setAttribute('aria-expanded',String(target))
  if(!target&&panel.contains(document.activeElement))document.activeElement.blur()
+ schedule()
  const frames=target?assets.open:assets.close
  const start=performance.now()
  if(instant||reduce.matches){tween=null;paint(frames.at(-1));finishPanel();return}
@@ -346,7 +364,6 @@ function setPanel(target,instant=false){
  const last=tween?sample(start-1000/120):null
  tween={frames,start,from,velocity:from&&from.map((p,k)=>(p-last[k])*120)}
  panel.hidden=false
- schedule()
 }
 function finishPanel(){
  panel.hidden=!want
@@ -398,7 +415,8 @@ function draw(y){
  lastZoom=zoom
 }
 // One stop per visit. Finish the current gesture before accepting a new one.
-let landing=false,settleScroll=null,visited=false,lastWheel=0,hintTimer,unlockTimer,travelInput=false
+let landing=false,settleScroll=null,visited=false,travelInput=false
+let lastWheel=0,tailDelta=0,momentum=false,unlockTimer
 const hint=el.keep,story=$('main')
 // Limit the actual scroll range so the compositor cannot expose the next chapter.
 function boundLaunch(){
@@ -410,22 +428,19 @@ function releaseLanding(){
  story.removeAttribute('data-stop')
  story.style.removeProperty('--stop-height')
  clearTimeout(unlockTimer)
- clearTimeout(hintTimer)
- hintTimer=0
+ unlockTimer=0
  landing=false
  settleScroll=null
  travelInput=false
- hint.classList.remove('ready')
  if(visited)stopInputs.abort()
 }
 function unlockWhenQuiet(){
- const remaining=110-(performance.now()-lastWheel)
+ const remaining=90-(performance.now()-lastWheel)
  if(remaining>0){
   unlockTimer=setTimeout(unlockWhenQuiet,remaining)
   return
  }
  releaseLanding()
- hint.classList.add('ready')
 }
 function arrive(){
  boundLaunch()
@@ -436,18 +451,30 @@ function arrive(){
 function storyWheel(e){
  if((el.listScroll.contains(e.target)||grid.contains(e.target))&&!landing)return
  if(!chapList.inert||dialog.open||el.credits.open||e.ctrlKey||e.metaKey||e.defaultPrevented)return
+ // The next push can interrupt inertia without a quiet gap. Some desktop
+ // browsers don't label momentum, so recognize a fresh start or renewed push.
+ const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?H:1)
+ const restart=dy<=2&&tailDelta>=8
+ const push=dy>tailDelta+1||dy===tailDelta&&dy>=40
+ const resume=landing&&e.deltaY>Math.abs(e.deltaX)&&!e.momentum&&
+  (momentum||!settleScroll&&(restart||push))
+ if(resume)releaseLanding()
  if(reduce.matches||(!landing&&(visited||scrollY>=launchStop))){
-  // A compositor jump can outrun rasterization by several screens. Commit large
-  // pixel deltas with the next paint, keeping normal scroll and momentum native.
-  if(e.cancelable&&!e.deltaMode&&Math.abs(e.deltaY)>H&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){
+  // The browser can still see the old scroll limit during this event. Apply
+  // that first delta here, along with jumps that would outrun rasterization.
+  const jump=!e.deltaMode&&Math.abs(dy)>H&&Math.abs(dy)>Math.abs(e.deltaX)
+  if(e.cancelable&&(resume||jump)){
    e.preventDefault()
-   scrollBy(0,e.deltaY)
+   scrollBy(0,dy)
   }
   return
  }
  if(e.deltaY<0){releaseLanding();return}
  if(!e.deltaY||Math.abs(e.deltaX)>e.deltaY)return
  lastWheel=performance.now()
+ // Compare against the low point so gradual acceleration also breaks away.
+ tailDelta=landing&&!settleScroll?Math.min(tailDelta,dy):dy
+ momentum=e.momentum
  if(landing){
   if(e.cancelable)e.preventDefault()
   return
@@ -458,7 +485,6 @@ function storyWheel(e){
  travelInput=true
  // Some browsers report smaller wheel deltas on high-density displays.
  // Arm the boundary early, but never pull the page forward to meet it.
- const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?H:1)
  if(e.cancelable&&dy>=remaining){
   e.preventDefault()
   arrive()
@@ -469,8 +495,9 @@ function storyWheel(e){
  }else if(!e.cancelable||dy*devicePixelRatio>=remaining)boundLaunch()
 }
 function startTouch(){
- if(hint.classList.contains('ready'))releaseLanding()
- else travelInput=true
+ if(landing){releaseLanding();return}
+ lastWheel=0
+ travelInput=true
 }
 function cancelStop(){
  if(landing||travelInput)releaseLanding()
@@ -483,14 +510,13 @@ addEventListener('touchmove',()=>{
  if(travelInput&&!reduce.matches&&chapList.inert&&scrollY<launchStop)boundLaunch()
 },{passive:true,signal})
 addEventListener('scrollend',()=>{
- if(!landing&&travelInput)releaseLanding()
+ if(travelInput&&(!landing||!lastWheel))releaseLanding()
 },{signal})
 addEventListener('keydown',cancelStop,{capture:true,signal})
 header.addEventListener('pointerdown',cancelStop,{signal})
 hot.addEventListener('click',cancelStop,{signal})
 let previousY=scrollY,previousTime=0,quietTimer,fast=false
 function onScroll(){
- if(visited&&!landing&&hint.classList.contains('ready'))hint.classList.remove('ready')
  const now=performance.now()
  const y=scrollY
  const end=launchStop
@@ -541,19 +567,18 @@ function update(time=performance.now()){
  tick(time)
  if(y<=workStart)draw(y)
  updateNavigation(y)
- if(landing&&!settleScroll&&!openTimer&&!tween&&!hintTimer){
-  hintTimer=setTimeout(()=>{
-   hint.classList.add('ready')
-   unlockWhenQuiet()
-  },100)
- }
+ // The panel can rest anywhere in its sticky range, even without a wheel stop.
+ const settled=!settleScroll&&!openTimer&&!tween
+ hint.classList.toggle('ready',want&&settled&&y>=lead-H*.025&&y<=launchStop+H*.04)
+ // Release with the input gesture, independently of the panel reveal and hint.
+ if(landing&&lastWheel&&!settleScroll&&!unlockTimer)unlockTimer=setTimeout(unlockWhenQuiet,90)
  if(tween||settleScroll)schedule()
 }
 function go(y){releaseLanding();scrollTo({top:y,behavior:reduce.matches?'instant':'smooth'})}
 tour.onclick=firstApps.onclick=()=>{
  // A direct visit skips the first-swipe stop and the remaining sticky distance.
  visited=true
- go(workStart-H)
+ go(launchStop)
 }
 hot.onclick=()=>{
  if(scrollY<lead-H*.12)return tour.click()
@@ -581,16 +606,13 @@ if(PUBLIC_REPO){
  }
 }
 $('dialog button').onclick=()=>dialog.close()
-cut(still,assets.metrics[0].map(([x,w,h,,icon],i)=>{
+const barOutline=y=>assets.metrics[0].map(([x,w,h,,icon],i)=>{
  const side=i<4?h*.65:icon
- return outline(x,27-h,w,h,concentric(side,(h-side)/2))
-}).join(''))
+ return outline(x,y+27-h,w,h,concentric(side,(h-side)/2))
+}).join('')
+cut(still,barOutline(0))
 el.heroBar.style.clipPath=still.style.clipPath
-el.heroBar.firstElementChild.src=assets.panelBar
-el.previewHighlight.src=assets.closed
-el.heroPreview.src=assets.heroPreview
 cut(el.heroPreview,outline(0,0,737,200,concentric(20,12)))
-still.src=assets.panelBar;el.panelFace.style.backgroundImage="url("+assets.material+")";el.browseHeader.style.backgroundImage="url("+assets.toolbar+")";
 FEATURES_JS
 resize()
 if(!reduce.matches&&scrollY===0){

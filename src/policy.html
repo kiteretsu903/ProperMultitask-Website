@@ -7,10 +7,8 @@ PAGE_METADATA
 <link rel="icon" href="LOGO">
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:light dark;--bg:#fff;--label:#1d1d1f;--text:#414147;--muted:#616168;--link:#06c;--glass:#ffffffed;--line:#00000016;scroll-padding-top:5rem}
-@media(prefers-color-scheme:dark){
- :root{--bg:#101012;--label:#f5f5f7;--text:#d1d1d6;--muted:#aeaeb4;--link:#77bbff;--glass:#19191bef;--line:#ffffff26}
-}
+:root{color-scheme:light;--bg:#fff;--label:#1d1d1f;--text:#414147;--muted:#616168;--link:#06c;--glass:#ffffffed;--line:#00000016;scroll-padding-top:5rem}
+:root:where([data-theme=dark]){color-scheme:dark;--bg:#101012;--label:#f5f5f7;--text:#d1d1d6;--muted:#aeaeb4;--link:#77bbff;--glass:#19191bef;--line:#ffffff26}
 body{margin:0;background:var(--bg);color:var(--label);font:1.0625rem/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.012em}
 a{color:var(--link);text-decoration:none;text-underline-offset:.16em}
 a:hover,a:focus-visible{text-decoration:underline}
@@ -53,7 +51,9 @@ LOCALE_CSS
 <a class="brand" href="../"><img alt="" src="LOGO">ProperMultitask</a>
 <a href="../privacy/" CURRENT_privacy>{{Privacy}}</a>
 <a href="../security/" CURRENT_security>{{Security}}</a>
+THEME_BUTTON
 </nav>
+<script>setupTheme()</script>
 <main>
 CONTENT
 </main>

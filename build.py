@@ -14,6 +14,7 @@ import sys
 SRC = Path("src")
 ASSETS = Path("assets")
 MEDIA = ASSETS / "media"
+NIGHT = ASSETS / "night"
 MOTION = ASSETS / "motion"
 OUT = Path("dist")
 APP = "kiteretsu903/ProperMultitask-for-Mac"
@@ -76,6 +77,9 @@ def external(path):
     dest = Path("images") / path.name
     if path.parent.parent == ASSETS / "localized":
         dest = Path("images") / path.parent.name / path.name
+    if path.is_relative_to(NIGHT):
+        dest = Path("images/night") / path.relative_to(NIGHT)
+        (OUT / dest.parent).mkdir(parents=True, exist_ok=True)
     shutil.copyfile(path, OUT / dest)
     return "/" + dest.as_posix()
 
@@ -141,6 +145,38 @@ def localized_demo(language, base):
     return data
 
 
+def appearance_assets(lang, data):
+    # Only the active appearance travels with the page. Keep previews together for fast scrolling.
+    source = NIGHT / lang
+    keys = ("opened", "photos", "clipboard", "selection0", "selection1", "selection2")
+    plates = ("plate", "plateShadow", "categoryPlate", "categoryPlateShadow", "tools")
+    dark = {
+        "blue": inline(MEDIA / "night-960.avif"),
+        "material": inline(NIGHT / "material.webp"),
+        "walls": {"blue": {width: external(MEDIA / f"night-{width}.avif") for width in (1440, 2880, 4608)}},
+        "art": {key: inline(NIGHT / f"{key}.webp") for key in plates},
+        "full": {key: external(source / f"{key}.webp") for key in keys},
+    }
+    dark["art"]["second"] = external(source / "second.webp")
+    for key in ("closed", "panelBar", "heroPreview", "toolbar", "notes", "floating"):
+        dark[key] = inline(source / f"{key}.webp")
+    for key in keys:
+        dark[key] = inline(source / f"{key}-preview.webp")
+    common = data.copy()
+    light = {}
+    for key, value in dark.items():
+        if isinstance(value, dict):
+            common[key] = data[key].copy()
+            light[key] = {item: common[key].pop(item) for item in value}
+        else:
+            light[key] = common.pop(key)
+    dest = OUT / "images" / lang
+    dest.mkdir(exist_ok=True)
+    for name, pack in (("dark", dark), ("light", light)):
+        (dest / f"{name}.js").write_text("export default " + json.dumps(pack, separators=(",", ":")))
+    return common
+
+
 def thumbnail(match):
     key = match[1]
     attribute = "href" if key == "icon" else "src"
@@ -167,7 +203,7 @@ def homepage(repo, release):
     return html
 
 
-def all_features(data):
+def all_features(data, lang):
     html = (SRC / "all-features.html").read_text()
     # Clip the native taskbar capture to the same buttons as the homepage.
     row = data["metrics"][0]
@@ -180,6 +216,7 @@ def all_features(data):
         for x, w, h, *_ in row
     )
     html = html.replace("BAR_BUTTONS", buttons).replace("PANEL_BAR", data["panelBar"])
+    html = html.replace("NIGHT_BAR", external(NIGHT / lang / "panelBar.webp"))
     html = html.replace("CREATIVE", inline(ASSETS / "panel" / "creative.webp"))
     return html
 
@@ -273,7 +310,9 @@ def build(language, home, features, policies, notes, logo, data):
 
     def write(page, template, title, description):
         html = template.replace("LANGUAGE_PICKER", language_picker(language, page))
-        html = html.replace("PAGE_METADATA", metadata(language, page, title, translate(description), translate))
+        html = html.replace("THEME_BUTTON", (SRC / "theme.html").read_text())
+        head = metadata(language, page, title, translate(description), translate)
+        html = html.replace("PAGE_METADATA", head + "\n<script>" + (SRC / "theme.js").read_text() + "</script>")
         if "DETAILS_CSS" in html:
             html = html.replace("DETAILS_CSS", (SRC / "details.css").read_text())
         html = html.replace("LOCALE_CSS", (SRC / "language.css").read_text())
@@ -322,11 +361,13 @@ if __name__ == "__main__":
     urls = []
     for language in ("", *LANGUAGES):
         data = base if language in ("", "en") else localized_demo(language, base)
-        localized_home = home
+        lang = language or "en"
+        common = appearance_assets(lang, data)
+        localized_home = home.replace("DEMO_LANG", lang)
         for i, title in enumerate(data["titles"]):
             localized_home = localized_home.replace(f"ART_TITLE_{i}", escape(title))
-        urls.extend(build(language, localized_home, all_features(data), policies, notes, logo,
-                          json.dumps(data, separators=(",", ":")).replace("<", r"\u003c")))
+        urls.extend(build(language, localized_home, all_features(data, lang), policies, notes, logo,
+                          json.dumps(common, separators=(",", ":")).replace("<", r"\u003c")))
 
     entries = "".join(f"  <url><loc>{escape(url)}</loc></url>\n" for url in urls)
     (OUT / "sitemap.xml").write_text(

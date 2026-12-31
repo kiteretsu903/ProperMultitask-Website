@@ -1,4 +1,4 @@
-const {resetBrowser,filterApps,closeFolder,warm}=(()=>{
+const {resetBrowser,filterApps,closeFolder,warm,paintPanel}=(()=>{
  const {browserRoot,browseHeader,categoryTools,modes,sheets,firstPage,nextPage,groups,alphabet,rows,listScroll,letters,dots,detail,folderName,flights,backToApps}=el
  const {native,art}=assets
  const pages=[firstPage,nextPage,groups,alphabet],buttons=[...modes.querySelectorAll('button')]
@@ -9,11 +9,12 @@ const {resetBrowser,filterApps,closeFolder,warm}=(()=>{
  function warm(key){
   if(!loaded.has(key)){
    const image=new Image()
-   image.src=art[key]
+   const src=art[key]
+   image.src=src
    const ready=image.decode().then(()=>{
     if(key==='catalog')surface.style.setProperty('--catalog','url('+image.src+')')
-    else nextPage.style.backgroundImage='url('+image.src+')'
-   }).catch(error=>{loaded.delete(key);throw error})
+    else if(src===art.second)nextPage.style.backgroundImage='url('+image.src+')'
+   }).catch(error=>{if(src===art[key])loaded.delete(key);throw error})
    loaded.set(key,ready)
   }
   return loaded.get(key)
@@ -21,7 +22,6 @@ const {resetBrowser,filterApps,closeFolder,warm}=(()=>{
  function intent(node,key){
   node.onpointerenter=node.onfocus=()=>warm(key)
  }
- categoryTools.style.backgroundImage='url('+art.tools+')'
  function erase(){
   glows.clear();ctx.clearRect(0,0,1000,721)
   paths=regions=[]
@@ -675,7 +675,11 @@ const {resetBrowser,filterApps,closeFolder,warm}=(()=>{
   button.onclick=()=>expand(folder)
   ;(i?groups:firstPage).append(miniatures,button)
  }
- for(const key of ['creative','plate','plateShadow','categoryPlate','categoryPlateShadow'])surface.style.setProperty('--'+key,'url('+art[key]+')')
+ function paintPanel(){
+  loaded.delete('second')
+  categoryTools.style.backgroundImage='url('+art.tools+')'
+  for(const key of ['creative','plate','plateShadow','categoryPlate','categoryPlateShadow'])surface.style.setProperty('--'+key,'url('+art[key]+')')
+ }
  installFolder(native.folders[0],0)
  backToApps.onclick=closeFolder
  surface.addEventListener('pointerdown',()=>{
@@ -706,5 +710,5 @@ const {resetBrowser,filterApps,closeFolder,warm}=(()=>{
   if(glows.size)restoreLight()
   surface.classList.remove('keys','pointer')
  }
- return {resetBrowser,filterApps,closeFolder,warm}
+ return {resetBrowser,filterApps,closeFolder,warm,paintPanel}
 })()
