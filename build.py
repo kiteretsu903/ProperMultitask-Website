@@ -231,11 +231,35 @@ def all_features(data, lang):
     width = 1440 - 2 * left
     finder_end = round(row[4][0] + row[4][1] + 1 - left)
     html = html.replace("BAR_LEFT", str(left)).replace("BAR_WIDTH", str(width)).replace("FINDER_END", str(finder_end))
-    buttons = "".join(
-        f'<rect x="{x}" y="{27-h}" width="{w}" height="{h}" rx="8"/>'
-        for x, w, h, *_ in row
-    )
-    html = html.replace("BAR_BUTTONS", buttons).replace("PANEL_BAR", data["panelBar"])
+    # Same cubic segments and normal offsets as the homepage's concentric().
+    unit, offset = data["curves"][2:]
+    def contour(x, y, w, h, side, pad):
+        profile = [side * v + pad * (u - v) for v, u in zip(unit, offset)]
+        points = list(zip(profile[::2], profile[1::2]))
+        path = ""
+        for k in range(4):
+            for j, (dx, dy) in enumerate(reversed(points) if k % 2 else points):
+                px = x + (w - dx if k < 2 else dx)
+                py = y + (h - dy if k in (1, 2) else dy)
+                command = ("L" if k else "M") if j == 0 else ("C" if j == 1 else " ")
+                path += f"{command}{px:.3f} {py:.3f}"
+        return path + "Z"
+
+    buttons = []
+    for i, (x, w, h, _, icon, *_) in enumerate(row):
+        side = h * .65 if i < 4 else icon
+        # Exclude the outer half-pixel blended with the captured wallpaper.
+        inset = .5
+        buttons.append(contour(x+inset, 27-h+inset, w-2*inset, h-2*inset, side, (h-side)/2-inset))
+    html = html.replace("BAR_BUTTONS", "".join(buttons)).replace("PANEL_BAR", data["panelBar"])
+
+    # ShelfTileGeometry.folderContour for the captured nine-icon folder.
+    length = data["native"]["folders"][0]["anchor"][2]
+    pad = data["regions"]["boxes"][0][2] * .18 * 104 / length
+    gap = 104 * .055
+    side = (104 - 2 * (pad + gap)) / 3
+    html = html.replace("FOLDER_PATH", contour(0, 0, 104, 104, side, pad))
+    html = html.replace("FOLDER_PAD", f"{pad:.3f}px").replace("FOLDER_GAP", f"{gap:.3f}px")
     html = html.replace("NIGHT_BAR", external(NIGHT / lang / "panelBar.webp"))
     html = html.replace("CREATIVE", inline(ASSETS / "panel" / "creative.webp"))
     return html

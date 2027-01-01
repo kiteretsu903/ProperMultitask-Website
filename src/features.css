@@ -314,7 +314,7 @@ nav>:is(button,a){position:absolute;z-index:2;top:26px;translate:0 -50%;transiti
 #gestures{padding-top:clamp(48px,7svh,100px)}
 .gestureStage{position:relative;isolation:isolate;overflow:hidden;width:min(88%,115svh,1360px);aspect-ratio:1.9;--corner:clamp(20px,3vw,42px);border-radius:var(--corner);box-shadow:0 4px 16px rgba(16,20,42,.08),0 24px 56px rgba(16,20,42,.12);background:var(--teal) center/cover;container-type:size}
 #gestures .headline{width:min(88%,115svh,1360px)}
-#pad{position:absolute;bottom:4.5%;left:50%;translate:-50% 0;width:20%;aspect-ratio:1.65;background:#16182070;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);--corner:1.55cqw;display:grid;place-items:center}
+#pad{position:absolute;bottom:4.5%;left:50%;translate:-50% 0;width:20%;aspect-ratio:1.65;background:#16182070;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:7.75% / 12.7875%;box-shadow:inset 0 0 0 1px #fff7;display:grid;place-items:center}
 #touches{display:flex;gap:.6cqw}
 #touches i{width:1.65cqw;height:1.65cqw;background:white;box-shadow:0 1px 3px #0002;border-radius:50%}
 #touches i:first-child{translate:0 .7cqw}
@@ -461,7 +461,6 @@ html:has(dialog[open]){overflow:hidden}
 .edge{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:#26324a1c;stroke-width:2;z-index:4}
 header>.edge{display:block;position:sticky;top:0;height:1px;margin-bottom:-1px;stroke:var(--line)}
 .art{filter:drop-shadow(0 3px 3.5px #101e3421)}
-#pad>.edge{stroke:#fff7}
 .windowFace{position:absolute;inset:0;--corner:18px;overflow:hidden;background:#f9f9fa}
 #windows.concept .windowFace{clip-path:none!important;background:transparent}
 #windows.concept .edge{display:none}
