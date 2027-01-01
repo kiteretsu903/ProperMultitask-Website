@@ -230,5 +230,7 @@
   "ProperMultitask encrypts clipboard content with AES-GCM and keeps the master key in your Mac’s Keychain. The app stores the item type, size, timestamp, and favorite status without encrypting those fields.": "ProperMultitask 使用 AES-GCM 加密剪贴板内容，将主密钥保存在 Mac 的钥匙串中。项目类型、大小、时间戳和收藏状态这几个字段不加密存储。",
   "See the [Privacy Policy]({link}) for what the app stores and how to clear it.": "如需了解应用储存哪些数据以及如何清除，请参阅[隐私政策]({link})。",
   "Downloads and updates": "下载和更新",
-  "Look for official builds on [GitHub Releases]({link}). ProperMultitask uses Sparkle to verify update signatures before installation.": "请从 [GitHub Releases]({link}) 获取官方版本。ProperMultitask 使用 Sparkle 在安装更新前验证签名。"
+  "Look for official builds on [GitHub Releases]({link}). ProperMultitask uses Sparkle to verify update signatures before installation.": "请从 [GitHub Releases]({link}) 获取官方版本。ProperMultitask 使用 Sparkle 在安装更新前验证签名。",
+  "Fixed background clipping along rounded edges when dragging taskbar buttons to reorder them.": "修复拖动任务栏按钮调整顺序时圆角边缘处的背景裁切问题。",
+  "Updated the Clipboard History and Favorites segmented control to match App Panel in Liquid Glass and Normal appearances.": "更新剪贴板中“历史记录”与“收藏”分段控件，使其在 Liquid Glass 与标准外观下与应用面板保持一致。"
 }

@@ -230,5 +230,7 @@
   "ProperMultitask encrypts clipboard content with AES-GCM and keeps the master key in your Mac’s Keychain. The app stores the item type, size, timestamp, and favorite status without encrypting those fields.": "クリップボードの内容は AES-GCM で暗号化し、マスターキーは Mac のキーチェーンに保存します。項目の種類、サイズ、タイムスタンプ、お気に入りの状態は暗号化せずに保存します。",
   "See the [Privacy Policy]({link}) for what the app stores and how to clear it.": "保存するデータとその消去方法は[プライバシーポリシー]({link})をご覧ください。",
   "Downloads and updates": "ダウンロードとアップデート",
-  "Look for official builds on [GitHub Releases]({link}). ProperMultitask uses Sparkle to verify update signatures before installation.": "公式版は [GitHub Releases]({link}) から入手できます。ProperMultitask はインストール前に Sparkle でアップデートの署名を検証します。"
+  "Look for official builds on [GitHub Releases]({link}). ProperMultitask uses Sparkle to verify update signatures before installation.": "公式版は [GitHub Releases]({link}) から入手できます。ProperMultitask はインストール前に Sparkle でアップデートの署名を検証します。",
+  "Fixed background clipping along rounded edges when dragging taskbar buttons to reorder them.": "タスクバーのボタンをドラッグして並べ替える際、角丸の縁で背景が切り抜かれる問題を修正しました。",
+  "Updated the Clipboard History and Favorites segmented control to match App Panel in Liquid Glass and Normal appearances.": "クリップボードの「履歴」と「お気に入り」のセグメントコントロールを、Liquid Glass および標準外観でアプリパネルと統一しました。"
 }

@@ -29,7 +29,10 @@ LANGUAGES = {
 }
 
 
-RELEASES = {"1.0.1": date(2026, 12, 31)}
+RELEASES = {
+    "1.0.2": date(2026, 12, 31),
+    "1.0.1": date(2026, 12, 31),
+}
 
 
 def route(language, page):
