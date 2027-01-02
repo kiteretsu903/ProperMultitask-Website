@@ -18,6 +18,7 @@ NIGHT = ASSETS / "night"
 MOTION = ASSETS / "motion"
 OUT = Path("dist")
 APP = "kiteretsu903/ProperMultitask-for-Mac"
+INSTALLER = "ProperMultitask.dmg"
 SITE = "https://proper-multitask.com"
 SHARE_ORIGIN = escape(os.environ.get("SHARE_ORIGIN", SITE).rstrip("/"))
 
@@ -30,6 +31,7 @@ LANGUAGES = {
 
 
 RELEASES = {
+    "1.0.3": date(2027, 1, 1),
     "1.0.2": date(2026, 12, 31),
     "1.0.1": date(2026, 12, 31),
 }
@@ -213,10 +215,12 @@ def homepage(repo, release):
     source = installer = "#"
     if release is not None:
         source = f"https://github.com/{APP}"
-        filename = f"ProperMultitask-{release['tag_name']}.dmg"
-        installer = f"{source}/releases/download/{release['tag_name']}/{filename}"
-        if not any(asset["browser_download_url"] == installer for asset in release["assets"]):
-            raise ValueError(f"Missing installer in latest release: {filename}")
+        tag = release["tag_name"]
+        if tag != f"v{next(iter(RELEASES))}":
+            raise ValueError(f"Website changelog must start with the latest release: {tag}")
+        if not any(asset["name"] == INSTALLER and asset["state"] == "uploaded" for asset in release["assets"]):
+            raise ValueError(f"Missing installer in {tag}: {INSTALLER}")
+        installer = "/download"
     html = html.replace("REPO_URL", source).replace("INSTALLER_URL", escape(installer))
     html = html.replace("PUBLIC_REPO", json.dumps(release is not None))
     html = re.sub(r'data-art="(\w+)"', thumbnail, html)
@@ -419,4 +423,7 @@ if __name__ == "__main__":
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + entries + "</urlset>\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
-    (OUT / "_redirects").write_text("/en / 301\n/en/ / 301\n/en/* /:splat 301\n")
+    redirects = "/en / 301\n/en/ / 301\n/en/* /:splat 301\n"
+    if release is not None:
+        redirects += f"/download https://github.com/{APP}/releases/latest/download/{INSTALLER} 302\n"
+    (OUT / "_redirects").write_text(redirects)

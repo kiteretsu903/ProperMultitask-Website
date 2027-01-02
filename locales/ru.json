@@ -7,6 +7,7 @@
   "Changelog": "История версий",
   "See what’s new in each release of ProperMultitask for Mac.": "Что нового в каждой версии ProperMultitask для Mac.",
   "View on GitHub": "Открыть на GitHub",
+  "January 1, 2027": "1 января 2027 г.",
   "December 31, 2026": "31 декабря 2026 г.",
   "This page quit unexpectedly.": "Эта страница неожиданно завершила работу.",
   "Back to homepage": "На главную",
@@ -231,6 +232,7 @@
   "See the [Privacy Policy]({link}) for what the app stores and how to clear it.": "В [политике конфиденциальности]({link}) описано, что хранит приложение и как удалить эти данные.",
   "Downloads and updates": "Загрузки и обновления",
   "Look for official builds on [GitHub Releases]({link}). ProperMultitask uses Sparkle to verify update signatures before installation.": "Официальные сборки доступны в [GitHub Releases]({link}). Перед установкой ProperMultitask проверяет подписи обновлений с помощью Sparkle.",
+  "Refined the setup experience and made small visual improvements.": "Улучшили процесс первоначальной настройки и немного доработали интерфейс.",
   "Fixed background clipping along rounded edges when dragging taskbar buttons to reorder them.": "Исправлено обрезание фона по скруглённым краям при перетаскивании кнопок панели задач для изменения их порядка.",
   "Updated the Clipboard History and Favorites segmented control to match App Panel in Liquid Glass and Normal appearances.": "Сегментированный переключатель «История» и «Избранное» в буфере обмена приведён в соответствие с Панелью приложений в оформлениях Liquid Glass и «Обычный»."
 }

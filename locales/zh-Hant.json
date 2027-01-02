@@ -7,6 +7,7 @@
   "Changelog": "更新記錄",
   "See what’s new in each release of ProperMultitask for Mac.": "查看 ProperMultitask for Mac 各版本的新功能和改進。",
   "View on GitHub": "在 GitHub 上查看",
+  "January 1, 2027": "2027年1月1日",
   "December 31, 2026": "2026 年 12 月 31 日",
   "This page quit unexpectedly.": "此頁面意外結束。",
   "Back to homepage": "返回首頁",
@@ -231,6 +232,7 @@
   "See the [Privacy Policy]({link}) for what the app stores and how to clear it.": "如需了解 App 儲存哪些資料以及如何清除，請參閱[隱私權政策]({link})。",
   "Downloads and updates": "下載和更新",
   "Look for official builds on [GitHub Releases]({link}). ProperMultitask uses Sparkle to verify update signatures before installation.": "請從 [GitHub Releases]({link}) 取得官方版本。ProperMultitask 使用 Sparkle 在安裝更新前驗證簽章。",
+  "Refined the setup experience and made small visual improvements.": "改善了初始設定體驗，並微調了介面細節。",
   "Fixed background clipping along rounded edges when dragging taskbar buttons to reorder them.": "修正拖曳工作列按鈕調整順序時，圓角邊緣的背景裁切問題。",
   "Updated the Clipboard History and Favorites segmented control to match App Panel in Liquid Glass and Normal appearances.": "更新剪貼板中「記錄」與「喜好項目」分段控制項，使其在 Liquid Glass 與一般外觀下與 App 面板保持一致。"
 }

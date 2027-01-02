@@ -7,6 +7,7 @@
   "Changelog": "अपडेट का इतिहास",
   "See what’s new in each release of ProperMultitask for Mac.": "Mac के लिए ProperMultitask के हर संस्करण में जोड़े गए फ़ीचर और सुधार देखें।",
   "View on GitHub": "GitHub पर देखें",
+  "January 1, 2027": "1 जनवरी 2027",
   "December 31, 2026": "31 दिसंबर 2026",
   "This page quit unexpectedly.": "यह पेज अचानक बंद हो गया।",
   "Back to homepage": "होमपेज पर वापस जाएँ",
@@ -231,6 +232,7 @@
   "See the [Privacy Policy]({link}) for what the app stores and how to clear it.": "ऐप क्या सहेजता है और उसे कैसे मिटाएँ, यह जानने के लिए [गोपनीयता नीति]({link}) देखें।",
   "Downloads and updates": "डाउनलोड और अपडेट",
   "Look for official builds on [GitHub Releases]({link}). ProperMultitask uses Sparkle to verify update signatures before installation.": "आधिकारिक बिल्ड [GitHub Releases]({link}) पर मिलते हैं। इंस्टॉल करने से पहले ProperMultitask, Sparkle से अपडेट के हस्ताक्षर सत्यापित करता है।",
+  "Refined the setup experience and made small visual improvements.": "शुरुआती सेटअप को बेहतर बनाया और इंटरफ़ेस में छोटे-छोटे बदलाव किए।",
   "Fixed background clipping along rounded edges when dragging taskbar buttons to reorder them.": "टास्कबार बटन को खींचकर क्रम बदलते समय गोल किनारों पर बैकग्राउंड कटने की समस्या ठीक की गई।",
   "Updated the Clipboard History and Favorites segmented control to match App Panel in Liquid Glass and Normal appearances.": "क्लिपबोर्ड के ‘हिस्ट्री’ और ‘पसंदीदा’ सेगमेंटेड कंट्रोल को Liquid Glass और सामान्य रूप में ऐप पैनल के अनुरूप अपडेट किया गया।"
 }

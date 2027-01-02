@@ -23,7 +23,7 @@ Each directory in `assets/localized/` contains the native screenshots for one la
 
 ## Changelog and indexing
 
-For each public release, add its version and publication date to the top of `RELEASES` in `build.py`. The build reads `docs/releases/v<version>.md` from the app repository. Translate the date and any new text in `locales/`.
+For each public release, add its version and publication date (America/New_York) to the top of `RELEASES` in `build.py`. The build reads `docs/releases/v<version>.md` from the app repository. Translate the date and any new text in `locales/`. Test with the app checkout before publication. The production build requires the first entry to match GitHub Latest.
 
 The sitemap lists the explicit language routes. To test localized 404 responses locally, run `npx wrangler@4 pages dev dist` instead of Python’s file server.
 
@@ -40,6 +40,16 @@ The [dev preview](https://dev.propermultitask-preview.pages.dev) uses Cloudflare
 
 ## Link previews
 
-The preview build points Open Graph links and images at the dev site. Canonical URLs always use proper-multitask.com. For production, run `python3 build.py` without `SHARE_ORIGIN` after publishing the app repository and its GitHub Release. The build links all three downloads to the latest release’s `ProperMultitask-<tag>.dmg` and fails if the installer is missing. Rebuild after each release. Offline builds, private repositories and preview origins keep the launch notices.
+The preview build points Open Graph links and images at the dev site. Canonical URLs always use proper-multitask.com. Offline builds, private repositories and preview origins keep the launch notices.
+
+## Production
+
+All three download buttons use [`/download`](https://proper-multitask.com/download). Cloudflare Pages redirects this path with HTTP 302 to [GitHub Latest](https://github.com/kiteretsu903/ProperMultitask-for-Mac/releases/latest/download/ProperMultitask.dmg). Attach `ProperMultitask.dmg` before making a release Latest. Downloads follow Latest immediately. Rebuild and deploy from a clean main checkout after each release to publish the translated changelog. The build checks for the installer.
+
+```sh
+unset SHARE_ORIGIN
+python3 build.py
+npx wrangler@4 pages deploy dist --project-name propermultitask-preview --branch main
+```
 
 [Website card](assets/social/share.jpg) (1200 × 630) ships with the site. [GitHub card](assets/social/github-social.jpg) (1280 × 640) is for the app repository’s Social preview setting.

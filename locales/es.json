@@ -7,6 +7,7 @@
   "Changelog": "Historial de versiones",
   "See what’s new in each release of ProperMultitask for Mac.": "Descubre las novedades y mejoras de cada versión de ProperMultitask para Mac.",
   "View on GitHub": "Ver en GitHub",
+  "January 1, 2027": "1 de enero de 2027",
   "December 31, 2026": "31 de diciembre de 2026",
   "This page quit unexpectedly.": "Esta página se cerró inesperadamente.",
   "Back to homepage": "Volver al inicio",
@@ -231,6 +232,7 @@
   "See the [Privacy Policy]({link}) for what the app stores and how to clear it.": "Consulta la [política de privacidad]({link}) para saber qué guarda la app y cómo borrarlo.",
   "Downloads and updates": "Descargas y actualizaciones",
   "Look for official builds on [GitHub Releases]({link}). ProperMultitask uses Sparkle to verify update signatures before installation.": "Las versiones oficiales están disponibles en [GitHub Releases]({link}). ProperMultitask usa Sparkle para verificar las firmas de las actualizaciones antes de instalarlas.",
+  "Refined the setup experience and made small visual improvements.": "Mejoramos la configuración inicial e hicimos pequeños ajustes visuales.",
   "Fixed background clipping along rounded edges when dragging taskbar buttons to reorder them.": "Se corrigió el recorte del fondo en los bordes redondeados al arrastrar botones de la barra de tareas para reordenarlos.",
   "Updated the Clipboard History and Favorites segmented control to match App Panel in Liquid Glass and Normal appearances.": "Se actualizó el control segmentado Historial y Favoritos del Portapapeles para coincidir con el Panel de apps en las apariencias Liquid Glass y Normal."
 }
